@@ -134,41 +134,40 @@
                             <line x1="500" y1="0" x2="500" y2="500"/>
                             <line x1="750" y1="0" x2="750" y2="500"/>
                         </g>
-                        <g id="world-map"></g>
                         <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-                        <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
-  const width = 1000, height = 500;   // must match your SVG viewBox
+(function () {
+  const W = 1000, H = 500;   // matches viewBox="0 0 1000 500"
 
-  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json").then(world => {
-    // all countries except Antarctica (it stretches the map)
-    const countries = topojson.feature(world, world.objects.countries).features
-      .filter(d => d.properties.name !== "Antarctica");
+  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
+    .then(world => {
+      const countries = topojson.feature(world, world.objects.countries).features
+        .filter(d => d.properties.name !== "Antarctica");
 
-    const projection = d3.geoNaturalEarth1()
-      .fitSize([width, height], { type: "FeatureCollection", features: countries });
-    const path = d3.geoPath(projection);
+      const projection = d3.geoNaturalEarth1()
+        .fitSize([W, H], { type: "FeatureCollection", features: countries });
+      const path = d3.geoPath(projection);
 
-    d3.select("#world-map")
-      .selectAll("path")
-      .data(countries)
-      .join("path")
-        .attr("d", path)
-        .attr("fill", "#1E293B")          // same colours as your old map
-        .attr("stroke", "#475569")
-        .attr("stroke-width", 0.5)
-        .style("cursor", "pointer")
-        .on("mouseenter", function () { d3.select(this).attr("fill", "#334155"); })
-        .on("mouseleave", function () { d3.select(this).attr("fill", "#1E293B"); })
-        .on("click", (event, d) => {
-          console.log("Clicked:", d.properties.name);
-          // put your own click logic here
-        });
+      d3.select("#world-map")
+        .selectAll("path")
+        .data(countries)
+        .join("path")
+          .attr("d", path)
+          .attr("fill", "#1E293B")
+          .attr("stroke", "#475569")
+          .attr("stroke-width", 0.5);
 
-    // Optional: if you have pins/markers, place them by longitude/latitude:
-    // const [x, y] = projection([lon, lat]);   // e.g. Zagreb: projection([15.98, 45.81])
-  });
+      // expose the projection so the pin code can use it
+      window.mapProjection = projection;
+    })
+    .catch(err => console.error("Map failed to load:", err));
+})();
 </script>
+const [x, y] = window.mapProjection([lon, lat]);   // e.g. Zagreb: [15.98, 45.81]
+pin.style.left = (x / 1000 * 100) + "%";
+pin.style.top  = (y / 500 * 100) + "%";
+                        <g id="world-map"></g>
                     </svg>
 
                     <!-- Sloj s interaktivnim pinovima turnira (generira JS) -->
