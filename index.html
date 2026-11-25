@@ -477,69 +477,7 @@
          5. BENEFAKTORI / SPONZORI (5 Šesterokuta u horizontalnom redu)
          Benefaktor 1, 2, 3, 4, 5 u heksagon oblicima
     ========================================================== -->
-    <section id="benefaktori" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div class="text-center max-w-xl mx-auto mb-12">
-            <span class="text-xs font-bold uppercase tracking-widest text-slate-400">Podrška razvoju sporta</span>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-obsidian mt-1.5">Naši benefaktori i partneri</h2>
-            <p class="text-slate-500 text-sm mt-2">Brendovi koji opremaju borce, grade vrhunske tatamije i podržavaju lokalnu BJJ scenu.</p>
-        </div>
-
-        <!-- Horizontalni red od 5 šesterokuta (responzivno na mobitelu, 5 u nizu na desktopu) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 justify-items-center items-center">
-            
-            <!-- Benefaktor 1 -->
-            <div onclick="showBenefactorInfo('TATAMI PRO', 'Službeni dobavljač natjecateljskih strunjača visoke gustoće za sve regionalne turnire.')" class="hexagon-wrapper cursor-pointer w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center">
-                <div class="hexagon-card w-full h-full bg-obsidian text-white flex flex-col items-center justify-center p-5 text-center border-2 border-slate-700">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-1">Benefaktor 1</span>
-                    <svg class="w-8 h-8 text-white mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                    <span class="font-display font-bold text-sm tracking-wide">TATAMI PRO</span>
-                </div>
-            </div>
-
-            <!-- Benefaktor 2 -->
-            <div onclick="showBenefactorInfo('KIMONO LAB', 'Vrhunska pearl-weave Gi kimona i IBJJF certificirana natjecateljska oprema.')" class="hexagon-wrapper cursor-pointer w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center">
-                <div class="hexagon-card w-full h-full bg-white text-obsidian flex flex-col items-center justify-center p-5 text-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-bjjblue mb-1">Benefaktor 2</span>
-                    <svg class="w-8 h-8 text-obsidian mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    <span class="font-display font-bold text-sm tracking-wide">KIMONO LAB</span>
-                </div>
-            </div>
-
-            <!-- Benefaktor 3 -->
-            <div onclick="showBenefactorInfo('GRACIE WEAR', 'Specijalizirani rashguardovi i No-Gi oprema dizajnirana za maksimalnu izdržljivost.')" class="hexagon-wrapper cursor-pointer w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center">
-                <div class="hexagon-card w-full h-full bg-bjjblue text-white flex flex-col items-center justify-center p-5 text-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-blue-200 mb-1">Benefaktor 3</span>
-                    <svg class="w-8 h-8 text-white mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span class="font-display font-bold text-sm tracking-wide">GRACIE WEAR</span>
-                </div>
-            </div>
-
-            <!-- Benefaktor 4 -->
-            <div onclick="showBenefactorInfo('MATGRIP TAPE', 'Sportska medicinska traka za prste i zglobove razvijena u suradnji s BJJ fizioterapeutima.')" class="hexagon-wrapper cursor-pointer w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center">
-                <div class="hexagon-card w-full h-full bg-white text-obsidian flex flex-col items-center justify-center p-5 text-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-bjjpurple mb-1">Benefaktor 4</span>
-                    <svg class="w-8 h-8 text-bjjpurple mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>
-                    <span class="font-display font-bold text-sm tracking-wide">MATGRIP</span>
-                </div>
-            </div>
-
-            <!-- Benefaktor 5 -->
-            <div onclick="showBenefactorInfo('ROLLFUEL LABS', 'Čista hidracija i oporavak bez šećera za višesatne sparinge i skidanje kilograma.')" class="hexagon-wrapper cursor-pointer w-44 h-40 sm:w-48 sm:h-44 flex items-center justify-center col-span-2 sm:col-span-1">
-                <div class="hexagon-card w-full h-full bg-obsidian text-white flex flex-col items-center justify-center p-5 text-center">
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 mb-1">Benefaktor 5</span>
-                    <svg class="w-8 h-8 text-emerald-400 mb-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
-                    <span class="font-display font-bold text-sm tracking-wide">ROLLFUEL</span>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Diskretna traka s informacijom o kliknutom benefaktoru -->
-        <div id="benefactor-banner" class="mt-8 max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl px-5 py-3.5 text-center text-sm text-slate-600 shadow-sm transition-all">
-            Klikni na bilo koji šesterokut iznad za detalje o našim BJJ partnerima.
-        </div>
-    </section>
-
+   
     <!-- =========================================================
          6. FULL-WIDTH BOTTOM SECTION — 'O nama' (Puna širina na dnu)
     ========================================================== -->
