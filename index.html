@@ -134,18 +134,40 @@
                             <line x1="500" y1="0" x2="500" y2="500"/>
                             <line x1="750" y1="0" x2="750" y2="500"/>
                         </g>
-                        <!-- Sjeverna Amerika -->
-                        <path d="M95,95 L235,80 L285,135 L250,205 L205,235 L170,220 L130,175 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-                        <!-- Južna Amerika -->
-                        <path d="M255,270 L320,285 L355,355 L315,445 L275,455 L260,365 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-                        <!-- Europa -->
-                        <path d="M445,85 L555,75 L585,135 L545,175 L465,170 L440,130 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-                        <!-- Afrika -->
-                        <path d="M450,195 L555,195 L595,275 L550,385 L495,380 L455,280 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-                        <!-- Azija -->
-                        <path d="M585,80 L835,85 L880,175 L815,245 L675,240 L600,185 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-                        <!-- Australija -->
-                        <path d="M765,315 L865,315 L880,390 L785,400 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+                        <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(function () {
+  const W = 1000, H = 500;   // matches viewBox="0 0 1000 500"
+
+  d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json")
+    .then(world => {
+      const countries = topojson.feature(world, world.objects.countries).features
+        .filter(d => d.properties.name !== "Antarctica");
+
+      const projection = d3.geoNaturalEarth1()
+        .fitSize([W, H], { type: "FeatureCollection", features: countries });
+      const path = d3.geoPath(projection);
+
+      d3.select("#world-map")
+        .selectAll("path")
+        .data(countries)
+        .join("path")
+          .attr("d", path)
+          .attr("fill", "#1E293B")
+          .attr("stroke", "#475569")
+          .attr("stroke-width", 0.5);
+
+      // expose the projection so the pin code can use it
+      window.mapProjection = projection;
+    })
+    .catch(err => console.error("Map failed to load:", err));
+})();
+</script>
+const [x, y] = window.mapProjection([lon, lat]);   // e.g. Zagreb: [15.98, 45.81]
+pin.style.left = (x / 1000 * 100) + "%";
+pin.style.top  = (y / 500 * 100) + "%";
+                        <g id="world-map"></g>
                     </svg>
 
                     <!-- Sloj s interaktivnim pinovima turnira (generira JS) -->
