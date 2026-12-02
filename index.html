@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="hr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATSYNC — Globalna BJJ Platforma, Turniri & Open Mat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0F172A',
+                        slatebg: '#F8FAFC',
+                        bjjblue: '#1D4ED8',
+                        bjjpurple: '#6D28D9',
+                        bjjbrown: '#78350F',
+                        bjjcrimson: '#DC2626',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slatebg text-slate-900 antialiased selection:bg-bjjblue selection:text-white">
+
+    <!-- =========================================================
+         1. TOP NAVIGATION BAR (Kružni logo lijevo + 2 dijamant gumba desno)
+    ========================================================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            
+            <!-- Lijevo: Kružni logo badge prema wireframeu -->
+            <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-12 h-12 rounded-full bg-obsidian text-white flex items-center justify-center shadow-md ring-2 ring-slate-200 group-hover:ring-bjjblue transition-all relative overflow-hidden">
+                    <!-- Stylizirani BJJ čvor pojasa (SVG) -->
+                    <svg class="w-7 h-7 text-white" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 14C10 14 14 18 18 18C22 18 26 14 30 14" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M6 21C10 21 14 17 18 17C22 17 26 21 30 21" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+                        <rect x="14.5" y="13.5" width="7" height="8" rx="1.5" fill="#0F172A" stroke="#3B82F6" stroke-width="2.2"/>
+                        <line x1="28" y1="12.5" x2="28" y2="15.5" stroke="#DC2626" stroke-width="2.2"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-xl tracking-tight text-obsidian leading-none">MAT<span class="text-bjjblue">SYNC</span></span>
+                    <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase mt-0.5">Jiu-Jitsu Network</span>
+                </div>
+            </a>
+
+            <!-- Sredina (diskretna brza navigacija na većim ekranima) -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+                <a href="#karta-turnira" class="hover:text-bjjblue transition-colors">Karta turnira</a>
+                <a href="#intervjui" class="hover:text-bjjblue transition-colors">Iskustva</a>
+                <a href="#statistika" class="hover:text-bjjblue transition-colors">Statistika uživo</a>
+                <a href="#benefaktori" class="hover:text-bjjblue transition-colors">Partneri</a>
+                <a href="#o-nama" class="hover:text-bjjblue transition-colors">O nama</a>
+            </nav>
+
+            <!-- Desno: Dva dijamant/romb CTA gumba ('Sign Up' i 'Log In') -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openAuthModal('signup')" class="diamond-btn bg-bjjblue hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-6 sm:px-8 py-2.5 shadow-sm cursor-pointer">
+                    Sign Up
+                </button>
+                <button onclick="openAuthModal('login')" class="diamond-btn bg-obsidian hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 sm:px-8 py-2.5 shadow-sm cursor-pointer">
+                    Log In
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         2. HERO SECTION — 'Karta turnira globalno' (Puna širina)
+    ========================================================== -->
+<section id="karta-turnira" class="w-full bg-obsidian text-white relative overflow-hidden border-b border-slate-800 tatami-grid">
+    <!-- Suptilni pozadinski sjaj -->
+    <div class="absolute -top-24 left-1/4 w-96 h-96 bg-bjjblue/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-bjjpurple/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 relative z-10">
+        <!-- Zaglavlje karte i kontrole filtera -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-semibold text-blue-400 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+                    KARTA TURNIRA GLOBALNO • SEZONA 2026
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                    Pronađi sljedeći <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">tatami izazov</span> bilo gdje u svijetu.
+                </h1>
+                <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
+                    Interaktivni pregled službenih IBJJF, ADCC, AJP i lokalnih Open Mat događaja. Klikni na oznaku na karti za detalje i prijave.
+                </p>
+            </div>
+
+            <!-- Filteri: Sve / Gi / No-Gi -->
+            <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80 self-start lg:self-end">
+                <button onclick="filterTournaments('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-bjjblue text-white transition-all cursor-pointer">
+                    Svi turniri (6)
+                </button>
+                <button onclick="filterTournaments('Gi')" id="filter-Gi" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all cursor-pointer">
+                    Gi (Kimono)
+                </button>
+                <button onclick="filterTournaments('No-Gi')" id="filter-No-Gi" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-all cursor-pointer">
+                    No-Gi (Grappling)
+                </button>
+            </div>
+        </div>
+
+        <!-- Glavni interaktivni kontejner karte -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- Interaktivna SVG Karta Svijeta (8 stupaca na desktopu) -->
+            <div class="lg:col-span-8 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 sm:p-6 pb-16 relative min-h-[340px] sm:min-h-[430px] flex items-center justify-center overflow-hidden shadow-2xl">
+
+                <!-- Wrapper fiksnog omjera 2:1: karta i pinovi dijele isti koordinatni prostor -->
+                <div id="map-wrapper" class="relative w-full aspect-[2/1]">
+                    <svg viewBox="0 0 1000 500" class="absolute inset-0 w-full h-full select-none pointer-events-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Geografske mrežne linije -->
+                        <g stroke="#334155" stroke-width="0.7" stroke-dasharray="4 4" opacity="0.5">
+                            <line x1="0" y1="125" x2="1000" y2="125"/>
+                            <line x1="0" y1="250" x2="1000" y2="250"/>
+                            <line x1="0" y1="375" x2="1000" y2="375"/>
+                            <line x1="250" y1="0" x2="250" y2="500"/>
+                            <line x1="500" y1="0" x2="500" y2="500"/>
+                            <line x1="750" y1="0" x2="750" y2="500"/>
+                        </g>
+                        <!-- Ovdje D3 crta države -->
+                        <g id="world-map"></g>
+                    </svg>
+
+                    <!-- Sloj s interaktivnim pinovima turnira (generira JS) -->
+                    <div id="map-pins-layer" class="absolute inset-0"></div>
+                </div>
+
+                <!-- Legenda u kutu karte -->
+                <div class="absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 bg-obsidian/80 backdrop-blur-sm px-3 py-2 rounded-xl border border-slate-800">
+                    <div class="flex items-center gap-4">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Gi Turnir</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> No-Gi Turnir</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Gi & No-Gi</span>
+                    </div>
+                    <span class="text-slate-300 font-medium">Klikni na točku za pregled</span>
+                </div>
+            </div>
+
+            <!-- Kartica s detaljima odabranog turnira (4 stupca na desktopu) -->
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-700/80 rounded-2xl p-6 flex flex-col justify-between shadow-xl">
+                <div id="tournament-detail-card">
+                    <!-- Dinamički sadržaj turnira -->
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-slate-800 flex flex-col gap-2.5">
+                    <button onclick="openTournamentRegister()" class="w-full py-3 px-4 rounded-xl bg-bjjblue hover:bg-blue-600 text-white font-semibold text-sm transition-all shadow-lg shadow-blue-900/30 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Prijavi se na turnir u aplikaciji</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                    <p class="text-[11px] text-center text-slate-400">Trenutna potvrda kotizacije i automatski unos u ždrijeb.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biblioteke (moraju se učitati prije skripte ispod) -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+    <script>
+    /* ============ 1. CRTANJE KARTE SVIJETA ============ */
+    // Promise koji se riješi kad je karta nacrtana; vraća projekciju
+    window.mapReady = (async function () {
+        const W = 1000, H = 500;
+        const world = await d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json");
+
+        const countries = topojson.feature(world, world.objects.countries).features
+            .filter(d => d.properties.name !== "Antarctica");
+
+        const projection = d3.geoNaturalEarth1()
+            .fitSize([W, H], { type: "FeatureCollection", features: countries });
+        const path = d3.geoPath(projection);
+
+        d3.select("#world-map")
+            .selectAll("path")
+            .data(countries)
+            .join("path")
+                .attr("d", path)
+                .attr("fill", "#1E293B")
+                .attr("stroke", "#475569")
+                .attr("stroke-width", 0.5);
+
+        return projection;
+    })().catch(err => { console.error("Map failed to load:", err); });
+
+    /* ============ 2. YOUR DATA (zamijeni svojim podacima ako ih već imaš) ============ */
+    // VAŽNO: lon prvi, lat drugi. type: 'Gi' | 'No-Gi' | 'Both'
+    const tournaments = [
+        { id: 1, name: "Primjer Gi Open",     city: "Las Vegas, SAD",     lon: -115.14, lat: 36.17,  type: "Gi" },
+        { id: 2, name: "Primjer No-Gi Pro",   city: "Abu Dhabi, UAE",     lon: 54.37,   lat: 24.45,  type: "No-Gi" },
+        { id: 3, name: "Primjer Europe Open", city: "Lisabon, Portugal",  lon: -9.14,   lat: 38.72,  type: "Both" },
+        { id: 4, name: "Primjer Brasil Cup",  city: "São Paulo, Brazil",  lon: -46.63,  lat: -23.55, type: "Gi" },
+        { id: 5, name: "Primjer Adria Open",  city: "Zagreb, Hrvatska",   lon: 15.98,   lat: 45.81,  type: "Both" },
+        { id: 6, name: "Primjer Tokyo Open",  city: "Tokyo, Japan",       lon: 139.69,  lat: 35.68,  type: "No-Gi" }
+    ];
+
+    let currentFilter = 'all';
+    let selectedTournament = null;
+
+    const pinColor = { 'Gi': 'bg-blue-500', 'No-Gi': 'bg-purple-500', 'Both': 'bg-emerald-400' };
+
+    function matchesFilter(t, f) {
+        return f === 'all' || t.type === f || t.type === 'Both';
+    }
+
+    /* ============ 3. PINOVI (čekaju da karta bude spremna) ============ */
+    function renderPins(list) {
+        window.mapReady.then(projection => {
+            if (!projection) return;
+            const layer = document.getElementById('map-pins-layer');
+            layer.innerHTML = '';
+
+            list.forEach(t => {
+                const [x, y] = projection([t.lon, t.lat]);
+                const pin = document.createElement('button');
+                pin.className = 'absolute w-3.5 h-3.5 rounded-full border-2 border-white/80 shadow-lg cursor-pointer hover:scale-150 transition-transform ' + pinColor[t.type];
+                pin.style.position = 'absolute';
+                pin.style.left = (x / 1000 * 100) + '%';
+                pin.style.top  = (y / 500 * 100) + '%';
+                pin.style.transform = 'translate(-50%, -50%)';
+                pin.title = t.name;
+                pin.onclick = () => selectTournament(t.id);
+                layer.appendChild(pin);
+            });
+        });
+    }
+
+    /* ============ 4. KARTICA S DETALJIMA ============ */
+    function selectTournament(id) {
+        const t = tournaments.find(x => x.id === id);
+        if (!t) return;
+        selectedTournament = t;
+        document.getElementById('tournament-detail-card').innerHTML = `
+            <span class="text-xs font-semibold text-blue-400 uppercase">${t.type === 'Both' ? 'Gi & No-Gi' : t.type}</span>
+            <h3 class="font-display text-2xl font-bold mt-1">${t.name}</h3>
+            <p class="text-slate-400 text-sm mt-1">${t.city}</p>
+        `;
+    }
+
+    /* ============ 5. FILTERI ============ */
+    function filterTournaments(f) {
+        currentFilter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-bjjblue', 'text-white');
+            b.classList.add('text-slate-300');
+        });
+        const active = document.getElementById('filter-' + f);
+        active.classList.add('bg-bjjblue', 'text-white');
+        active.classList.remove('text-slate-300');
+
+        const list = tournaments.filter(t => matchesFilter(t, f));
+        renderPins(list);
+        if (list.length) selectTournament(list[0].id);
+    }
+
+    function openTournamentRegister() {
+        if (selectedTournament) alert('Prijava: ' + selectedTournament.name);
+    }
+
+    // Početno stanje
+    filterTournaments('all');
+    </script>
+</section>
+    <!-- =========================================================
+         3. TWO-COLUMN TESTIMONIALS / INTERVIEWS (Visoke vertikalne kartice)
+         Lijevo: 'što studenti traže (odlomak, intervju)'
+         Desno: 'što treneri traže (odlomak, intervju)'
+    ========================================================== -->
+    <section id="intervjui" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-bjjblue">Glas zajednice s strunjače</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-obsidian mt-2">Što pokreće naš tatami</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">Razgovarali smo s natjecateljima i glavnim trenerima kako bismo stvorili alat koji rješava stvarne izazove u BJJ svijetu.</p>
+        </div>
+
+        <!-- Dva visoka vertikalna bloka točno prema proporcijama wireframea -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-stretch">
+            
+            <!-- LIJEVA VISOKA KARTICA: Što studenti traže -->
+            <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden relative group">
+                <!-- Gornji vizualni prikaz BJJ pojasa (Ljubičasti pojas - Purple Belt) -->
+                <div class="h-3 w-full bg-bjjpurple flex justify-end pr-8">
+                    <div class="w-12 h-full bg-obsidian flex items-center justify-evenly px-1">
+                        <span class="w-1 h-full bg-white"></span>
+                        <span class="w-1 h-full bg-white"></span>
+                        <span class="w-1 h-full bg-white"></span>
+                    </div>
+                </div>
+
+                <div class="p-7 sm:p-9 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <span class="px-3 py-1 rounded-full bg-purple-50 text-bjjpurple text-xs font-bold uppercase tracking-wider">
+                                Intervju • Studenti
+                            </span>
+                            <span class="text-xs font-medium text-slate-400">Odlomak #01</span>
+                        </div>
+
+                        <h3 class="font-display text-2xl font-bold text-obsidian mb-4">
+                            Što studenti traže
+                        </h3>
+
+                        <!-- Citat / Odlomak intervjua -->
+                        <blockquote class="relative bg-slate-50 rounded-2xl p-6 border border-slate-100 text-slate-700 leading-relaxed text-sm sm:text-base italic mb-6">
+                            <svg class="w-8 h-8 text-purple-200 mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                            „Kad putujem poslovno ili želim odraditi jak sparing vikendom, najteže je saznati koji klub ima otvoreni <strong>Open Mat</strong> i koja je razina treninga. Također, želim vidjeti transparentne ždrijebove prije nego platim kotizaciju za turnir i pratiti svoj omjer pobjeda kroz godine.”
+                        </blockquote>
+
+                        <!-- Ključne točke koje studenti traže -->
+                        <ul class="space-y-3 text-sm text-slate-600 mb-8">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-purple-100 text-bjjpurple flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Brza provjera lokacija i termina za lokalni i gostujući Open Mat</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-purple-100 text-bjjpurple flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Pregled prijavljenih boraca po kategorijama i pojasevima</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-purple-100 text-bjjpurple flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Osobni natjecateljski profil i verifikacija promocija</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Profil ispitanika + Gumb za cijeli intervju -->
+                    <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-800 text-white font-display font-bold flex items-center justify-center text-lg shadow-sm">
+                                LK
+                            </div>
+                            <div>
+                                <div class="font-bold text-obsidian text-sm"></div>
+                                <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-sm bg-bjjpurple"></span>
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openInterviewModal('student')" class="text-xs sm:text-sm font-semibold text-bjjpurple hover:text-purple-800 underline underline-offset-4 cursor-pointer">
+                            Cijeli intervju →
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+            <!-- DESNA VISOKA KARTICA: Što treneri traže -->
+            <article class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden relative group">
+                <!-- Gornji vizualni prikaz BJJ pojasa (Crni pojas - Black Belt s crvenim poljem) -->
+                <div class="h-3 w-full bg-obsidian flex justify-end pr-8">
+                    <div class="w-14 h-full bg-bjjcrimson flex items-center justify-evenly px-1">
+                        <span class="w-1 h-full bg-white"></span>
+                        <span class="w-1 h-full bg-white"></span>
+                        <span class="w-1 h-full bg-white"></span>
+                    </div>
+                </div>
+
+                <div class="p-7 sm:p-9 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-3 mb-6">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-obsidian text-xs font-bold uppercase tracking-wider">
+                                Intervju • Treneri
+                            </span>
+                            <span class="text-xs font-medium text-slate-400">Odlomak #02</span>
+                        </div>
+
+                        <h3 class="font-display text-2xl font-bold text-obsidian mb-4">
+                            Što treneri traže
+                        </h3>
+
+                        <!-- Citat / Odlomak intervjua -->
+                        <blockquote class="relative bg-slate-50 rounded-2xl p-6 border border-slate-100 text-slate-700 leading-relaxed text-sm sm:text-base italic mb-6">
+                            <svg class="w-8 h-8 text-slate-300 mb-2" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+                            „Vođenje tima od 40 natjecatelja zahtijeva organizaciju bez kaosa u tablicama. Trebamo jedno mjesto gdje vidimo tko se prijavio u koju kategoriju, gdje možemo najaviti naš nedjeljni Open Mat i privući kvalitetne goste u akademiju.”
+                        </blockquote>
+
+                        <!-- Ključne točke koje treneri traže -->
+                        <ul class="space-y-3 text-sm text-slate-600 mb-8">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-blue-100 text-bjjblue flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Centralizirano upravljanje klupskim prijavama i ekipnim bodovima</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-blue-100 text-bjjblue flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Jednostavna objava i promocija Open Mat termina akademije</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-blue-100 text-bjjblue flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
+                                <span>Analitika uspješnosti učenika i najčešćih završetaka (submissions)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Profil trenera + Gumb za cijeli intervju -->
+                    <div class="pt-6 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-obsidian text-white font-display font-bold flex items-center justify-center text-lg shadow-sm border-b-4 border-bjjcrimson">
+                                MB
+                            </div>
+                            <div>
+                                <div class="font-bold text-obsidian text-sm"></div>
+                                <div class="text-xs text-slate-500 flex items-center gap-1.5 mt-0.5">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-sm bg-obsidian border border-bjjcrimson"></span>
+                                
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openInterviewModal('coach')" class="text-xs sm:text-sm font-semibold text-bjjblue hover:text-blue-800 underline underline-offset-4 cursor-pointer">
+                            Cijeli intervju →
+                        </button>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- =========================================================
+         4. LIVE UPDATING METRICS GRID (2x2 Kvadratne/Pravokutne kartice)
+         Red 1 Lijevo: 'koliko matcheva imamo (stalno se updata)'
+         Red 1 Desno: 'koliko open mat (stalno se updata)'
+         Red 2 Lijevo: 'postotak prijavljenih osoba (stalno se mijenja)'
+         Red 2 Desno: 'postotak prijavljenih klubova (stalno se updata)'
+    ========================================================== -->
+    <section id="statistika" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
+            <div>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-obsidian">Puls BJJ zajednice u stvarnom vremenu</h2>
+                <p class="text-slate-500 text-sm mt-1">Podaci se automatski sinkroniziraju sa svakom novom prijavom i završenom borbom.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold self-start">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                LIVE SINKRONIZACIJA
+            </div>
+        </div>
+
+        <!-- 2x2 Mreža prema wireframeu -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-10">
+            
+            <!-- KARTICA 1 (Red 1, Lijevo): Koliko matcheva imamo -->
+            <div class="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200/90 shadow-sm hover:border-bjjblue/40 transition-all flex flex-col justify-between min-h-[220px] relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Ukupno borbi</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        LIVE
+                    </span>
+                </div>
+
+                <div class="my-4">
+                    <div id="metric-matches" class="font-display text-4xl sm:text-5xl font-bold text-obsidian tracking-tight tabular-nums">
+                        0
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 mt-2">
+                        Koliko matcheva imamo
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                    <span>Gi & No-Gi evidentirane borbe</span>
+                    <span id="matches-delta" class="text-emerald-600 font-semibold"></span>
+                </div>
+            </div>
+
+            <!-- KARTICA 2 (Red 1, Desno): Koliko open mat -->
+            <div class="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200/90 shadow-sm hover:border-bjjblue/40 transition-all flex flex-col justify-between min-h-[220px] relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Otvorene strunjače</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                        LIVE
+                    </span>
+                </div>
+
+                <div class="my-4">
+                    <div id="metric-openmat" class="font-display text-4xl sm:text-5xl font-bold text-bjjblue tracking-tight tabular-nums">
+                        0
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 mt-2">
+                        Koliko Open Mat sesija imamo
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
+                    <span>Aktivni tjedni termini u klubovima</span>
+                    <span class="text-bjjblue font-semibold">Svi pojasevi dobrodošli</span>
+                </div>
+            </div>
+
+            <!-- KARTICA 3 (Red 2, Lijevo): Postotak prijavljenih osoba -->
+            <div class="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200/90 shadow-sm hover:border-bjjpurple/40 transition-all flex flex-col justify-between min-h-[220px]">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Aktivnost članova</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse"></span>
+                        AŽURIRA SE
+                    </span>
+                </div>
+
+                <div class="my-4">
+                    <div class="flex items-baseline justify-between mb-2">
+                        <span id="metric-people-pct" class="font-display text-4xl sm:text-5xl font-bold text-obsidian tracking-tight tabular-nums">
+                            0.00%
+                        </span>
+                        <span class="text-xs font-semibold text-purple-700">Popunjenost ždrijebova</span>
+                    </div>
+                    <!-- Dinamički progress bar -->
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-people-pct" class="h-full bg-gradient-to-r from-bjjblue to-bjjpurple rounded-full transition-all duration-700" style="width: 78.4%"></div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 mt-3">
+                        Postotak prijavljenih osoba
+                    </p>
+                </div>
+
+                <div class="text-xs text-slate-500 pt-3 border-t border-slate-100">
+                    Udio verificiranih natjecatelja prijavljenih za nadolazeći vikend
+                </div>
+            </div>
+
+            <!-- KARTICA 4 (Red 2, Desno): Postotak prijavljenih klubova -->
+            <div class="bg-white rounded-3xl p-7 sm:p-8 border border-slate-200/90 shadow-sm hover:border-bjjblue/40 transition-all flex flex-col justify-between min-h-[220px]">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Mreža akademija</span>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-bjjblue animate-pulse"></span>
+                        AŽURIRA SE
+                    </span>
+                </div>
+
+                <div class="my-4">
+                    <div class="flex items-baseline justify-between mb-2">
+                        <span id="metric-clubs-pct" class="font-display text-4xl sm:text-5xl font-bold text-obsidian tracking-tight tabular-nums">
+                            0.00%
+                        </span>
+                        <span class="text-xs font-semibold text-bjjblue">Regija & EU</span>
+                    </div>
+                    <!-- Dinamički progress bar -->
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="bar-clubs-pct" class="h-full bg-gradient-to-r from-obsidian to-bjjblue rounded-full transition-all duration-700" style="width: 64.2%"></div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 mt-3">
+                        Postotak prijavljenih klubova
+                    </p>
+                </div>
+
+                <div class="text-xs text-slate-500 pt-3 border-t border-slate-100">
+                    Registrirane BJJ akademije koje aktivno koriste sustav prijava
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- =========================================================
+         5. BENEFAKTORI / SPONZORI (5 Šesterokuta u horizontalnom redu)
+         Benefaktor 1, 2, 3, 4, 5 u heksagon oblicima
+    ========================================================== -->
+   
+    <!-- =========================================================
+         6. FULL-WIDTH BOTTOM SECTION — 'O nama' (Puna širina na dnu)
+    ========================================================== -->
+    <footer id="o-nama" class="w-full bg-obsidian text-white border-t border-slate-800 relative overflow-hidden">
+        <!-- Ukrasna linija boja BJJ pojaseva na samom vrhu sekcije O nama -->
+        <div class="w-full h-1.5 grid grid-cols-5">
+            <div class="bg-white"></div>
+            <div class="bg-bjjblue"></div>
+            <div class="bg-bjjpurple"></div>
+            <div class="bg-bjjbrown"></div>
+            <div class="bg-bjjcrimson"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Glavni tekst "O nama" (7 stupaca) -->
+                <div class="lg:col-span-7">
+                    <span class="inline-block px-3 py-1 rounded-full bg-slate-800 text-blue-400 text-xs font-bold uppercase tracking-widest mb-4">
+                        O nama
+                    </span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight mb-5">
+                        Spajamo globalnu Brazilian Jiu-Jitsu zajednicu — od prvog treninga do svjetskog postolja.
+                    </h2>
+                    <p class="text-slate-300 text-base leading-relaxed mb-4">
+                        <strong>MATSYNC</strong> je nastao iz jednostavne potrebe na strunjači: učiniti pronalaženje turnira, organizaciju klupskih ekipa i otkrivanje otvorenih treninga (Open Mat) brzim, preglednim i dostupnim svakom praktičaru Brazilian Jiu-Jitsua.
+                    </p>
+                    <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-8">
+                        Bez obzira jesi li bijeli pojas koji traži svoje prvo natjecateljsko iskustvo, putnik koji traži prijateljski tatami u novom gradu ili glavni trener koji vodi tim kroz sezonu, naša platforma uklanja administraciju kako bi fokus ostao tamo gdje pripada — na tehnici, poštovanju i borbi.
+                    </p>
+
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="openAuthModal('signup')" class="px-6 py-3 rounded-xl bg-bjjblue hover:bg-blue-600 text-white font-semibold text-sm transition-all cursor-pointer">
+                            Pridruži se zajednici
+                        </button>
+                        <a href="#karta-turnira" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition-all">
+                            Istraži kartu turnira
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Brzi podaci i kontakt (5 stupaca) -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-7 sm:p-8">
+                    <h3 class="font-display text-lg font-bold text-white mb-4">Zašto MATSYNC?</h3>
+                    <div class="space-y-4 text-sm">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold shrink-0">01</div>
+                            <div>
+                                <div class="font-semibold text-white">Bez skrivenih troškova</div>
+                                <div class="text-slate-400 text-xs mt-0.5">Besplatan profil za sve učenike i objava Open Mat termina za klubove.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold shrink-0">02</div>
+                            <div>
+                                <div class="font-semibold text-white">Verificirani rezultati i pojasevi</div>
+                                <div class="text-slate-400 text-xs mt-0.5">Svaki pojas i klupska pripadnost potvrđeni su od strane registriranih trenera.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold shrink-0">03</div>
+                            <div>
+                                <div class="font-semibold text-white">Podrška za klubove i organizatore</div>
+                                <div class="text-slate-400 text-xs mt-0.5">Kontakt: <span class="text-slate-200 underline"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Donja crta podnožja -->
+            <div class="mt-14 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-slate-300">MATSYNC</span>
+                    <span>•</span>
+                    <span>© 2026 Sva prava pridržana.</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="#karta-turnira" class="hover:text-slate-300 transition-colors">Turniri</a>
+                    <a href="#intervjui" class="hover:text-slate-300 transition-colors">Intervjui</a>
+                    <a href="#statistika" class="hover:text-slate-300 transition-colors">Statistika</a>
+                    <a href="#benefaktori" class="hover:text-slate-300 transition-colors">Benefaktori</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         INTERAKTIVNI MODALI (Sign Up / Log In / Cijeli Intervju / Obavijest)
+    ========================================================== -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-obsidian/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-200 relative transform transition-all">
+            <button onclick="closeModal()" aria-label="Zatvori" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold cursor-pointer">
+                ✕
+            </button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. PODACI ZA GLOBALNU KARTU TURNIRA
+        // =========================================================
+        const tournaments = [
+            {
+                id: 'zagreb',
+                name: 'Zagreb International Open',
+                city: 'Zagreb, Hrvatska',
+                date: '12. Prosinac 2026.',
+                type: 'Both',
+                typeLabel: 'Gi & No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 480,
+                x: 51.5, // postotak na karti
+                y: 29.0,
+                color: 'bg-emerald-400',
+                description: 'Najveći regionalni BJJ turnir u Hrvatskoj. Službena IBJJF pravila, sve uzrasne i težinske kategorije.'
+            },
+            {
+                id: 'rome',
+                name: 'IBJJF European Championship',
+                city: 'Rim, Italija',
+                date: '22. Siječanj 2027.',
+                type: 'Gi',
+                typeLabel: 'Gi (Kimono)',
+                status: 'Rane prijave',
+                athletes: 3420,
+                x: 49.5,
+                y: 33.5,
+                color: 'bg-blue-500',
+                description: 'Prestižno europsko prvenstvo u kimonu koje okuplja najbolje europske i svjetske akademije.'
+            },
+            {
+                id: 'california',
+                name: 'IBJJF World Championship',
+                city: 'Long Beach, Kalifornija',
+                date: '29. Svibanj 2027.',
+                type: 'Gi',
+                typeLabel: 'Gi (Kimono)',
+                status: 'Kvalifikacije',
+                athletes: 5100,
+                x: 15.5,
+                y: 34.0,
+                color: 'bg-blue-500',
+                description: 'Svjetsko prvenstvo u BJJ-u. Vrhunac natjecateljske sezone za sve pojaseve od plavog do crnog.'
+            },
+            {
+                id: 'adcc-vegas',
+                name: 'ADCC World Submission Fighting',
+                city: 'Las Vegas, SAD',
+                date: '15. Kolovoz 2027.',
+                type: 'No-Gi',
+                typeLabel: 'No-Gi',
+                status: 'Pozivnice & Trials',
+                athletes: 128,
+                x: 18.0,
+                y: 31.0,
+                color: 'bg-purple-500',
+                description: 'Najprestižniji svjetski No-Gi grappling turnir bez vremenskih ograničenja u finalima.'
+            },
+            {
+                id: 'rio',
+                name: 'Rio de Janeiro Grand Slam',
+                city: 'Rio de Janeiro, Brazil',
+                date: '18. Veljača 2027.',
+                type: 'Both',
+                typeLabel: 'Gi & No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 1850,
+                x: 32.5,
+                y: 74.0,
+                color: 'bg-emerald-400',
+                description: 'Povratak u kolijevku Brazilian Jiu-Jitsua uz vrhunsku atmosferu i profesionalne borbe.'
+            },
+            {
+                id: 'tokyo',
+                name: 'Asian Jiu-Jitsu Open',
+                city: 'Tokio, Japan',
+                date: '04. Travanj 2027.',
+                type: 'No-Gi',
+                typeLabel: 'No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 960,
+                x: 84.5,
+                y: 34.5,
+                color: 'bg-purple-500',
+                description: 'Vrhunska organizacija i tehnički besprijekoran No-Gi turnir u srcu Tokija.'
+            }
+        ];
+
+        let selectedTournament = tournaments[0];
+        let currentFilter = 'all';
+
+        function renderMapPins() {
+            const layer = document.getElementById('map-pins-layer');
+            layer.innerHTML = '';
+
+            const filtered = tournaments.filter(t => {
+                if (currentFilter === 'all') return true;
+                if (t.type === 'Both') return true;
+                return t.type === currentFilter;
+            });
+
+            filtered.forEach(t => {
+                const isSelected = selectedTournament && selectedTournament.id === t.id;
+                const pinBtn = document.createElement('button');
+                pinBtn.style.left = `${t.x}%`;
+                pinBtn.style.top = `${t.y}%`;
+                pinBtn.setAttribute('aria-label', t.name);
+                pinBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-10`;
+                
+                pinBtn.innerHTML = `
+                    <div class="relative flex items-center justify-center">
+                        <span class="pin-pulse w-4 h-4 rounded-full ${t.color} ${isSelected ? 'ring-4 ring-white scale-125' : 'opacity-90 group-hover:scale-125'} transition-all block"></span>
+                        <span class="hidden sm:block absolute top-6 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-lg transition-all ${isSelected ? 'bg-white text-obsidian' : 'bg-obsidian/90 text-slate-200 border border-slate-700 opacity-85 group-hover:opacity-100'}">
+                            ${t.city.split(',')[0]}
+                        </span>
+                    </div>
+                `;
+
+                pinBtn.onclick = () => {
+                    selectedTournament = t;
+                    renderMapPins();
+                    renderTournamentDetails();
+                };
+
+                layer.appendChild(pinBtn);
+            });
+        }
+
+        function renderTournamentDetails() {
+            const card = document.getElementById('tournament-detail-card');
+            const t = selectedTournament;
+            if (!t) return;
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                        ${t.typeLabel}
+                    </span>
+                    <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        ${t.status}
+                    </span>
+                </div>
+
+                <h3 class="font-display text-2xl font-bold text-white leading-snug mb-2">
+                    ${t.name}
+                </h3>
+
+                <div class="space-y-2 text-sm text-slate-300 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Lokacija:</span>
+                        <span class="font-semibold text-white">${t.city}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Datum:</span>
+                        <span class="font-semibold text-white">${t.date}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Prijavljeno boraca:</span>
+                        <span class="font-semibold text-blue-400">${t.athletes.toLocaleString('hr-HR')}</span>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed bg-slate-800/60 p-4 rounded-xl border border-slate-700/60">
+                    ${t.description}
+                </p>
+            `;
+        }
+
+        function filterTournaments(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-bjjblue', 'text-white');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById(`filter-${type}`);
+            activeBtn.classList.add('bg-bjjblue', 'text-white');
+            activeBtn.classList.remove('text-slate-300');
+
+            const valid = tournaments.filter(t => type === 'all' || t.type === 'Both' || t.type === type);
+            if (valid.length && !valid.some(v => v.id === selectedTournament.id)) {
+                selectedTournament = valid[0];
+            }
+            renderMapPins();
+            renderTournamentDetails();
+        }
+
+        // =========================================================
+        // 2. REAL-TIME AŽURIRANJE METRIKA (Stalno se updata / mijenja)
+        // =========================================================
+        let matchCount = 14892;
+        let openMatCount = 642;
+        let peoplePct = 78.4;
+        let clubsPct = 64.2;
+
+        setInterval(() => {
+            // Lagani porast broja matcheva
+            if (Math.random() > 0.35) {
+                matchCount += Math.floor(Math.random() * 2) + 1;
+                document.getElementById('metric-matches').textContent = matchCount.toLocaleString('en-US');
+            }
+
+            // Povremena promjena aktivnih open matova
+            if (Math.random() > 0.65) {
+                openMatCount += (Math.random() > 0.45 ? 1 : -1);
+                document.getElementById('metric-openmat').textContent = openMatCount;
+            }
+
+            // Mikro-fluktuacija postotka prijavljenih osoba
+            const peopleDelta = (Math.random() * 0.4 - 0.15);
+            peoplePct = Math.min(96.5, Math.max(68.0, +(peoplePct + peopleDelta).toFixed(1)));
+            document.getElementById('metric-people-pct').textContent = `${peoplePct.toFixed(1)}%`;
+            document.getElementById('bar-people-pct').style.width = `${peoplePct}%`;
+
+            // Postupan rast/promjena postotka prijavljenih klubova
+            if (Math.random() > 0.5) {
+                const clubDelta = (Math.random() * 0.3 - 0.08);
+                clubsPct = Math.min(92.0, Math.max(55.0, +(clubsPct + clubDelta).toFixed(1)));
+                document.getElementById('metric-clubs-pct').textContent = `${clubsPct.toFixed(1)}%`;
+                document.getElementById('bar-clubs-pct').style.width = `${clubsPct}%`;
+            }
+        }, 3200);
+
+        // =========================================================
+        // 3. INTERAKTIVNI MODALI I OBAVIJESTI (Bez alert() poziva)
+        // =========================================================
+        function openModal(htmlContent) {
+            const backdrop = document.getElementById('modal-backdrop');
+            document.getElementById('modal-content').innerHTML = htmlContent;
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            backdrop.classList.add('hidden');
+            backdrop.classList.remove('flex');
+        }
+
+        // Klik izvan modala ga zatvara
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-backdrop') closeModal();
+        });
+
+        function openAuthModal(mode) {
+            const isSignUp = mode === 'signup';
+            openModal(`
+                <div class="mb-5">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isSignUp ? 'bg-blue-50 text-bjjblue' : 'bg-slate-100 text-obsidian'}">
+                        ${isSignUp ? 'NOVI PROFIL' : 'DOBRODOŠLI NATRAG'}
+                    </span>
+                    <h3 class="font-display text-2xl font-bold text-obsidian mt-2">
+                        ${isSignUp ? 'Registriraj se na MATSYNC' : 'Prijava u sustav'}
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">
+                        ${isSignUp ? 'Odaberi ulogu (Student ili Trener) i poveži se sa svojom akademijom.' : 'Pristupi svojim turnirskim prijavama i rasporedu Open Mat treninga.'}
+                    </p>
+                </div>
+
+                <form onsubmit="handleAuthSubmit(event, '${mode}')" class="space-y-4">
+                    ${isSignUp ? `
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ime i prezime</label>
+                        <input type="text" required placeholder="npr. Ivan Horvat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Uloga</label>
+                            <select class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                                <option>Student / Borac</option>
+                                <option>Trener / Akademija</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Trenutni pojas</label>
+                            <select class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                                <option>White Belt</option>
+                                <option>Blue Belt</option>
+                                <option>Purple Belt</option>
+                                <option>Brown Belt</option>
+                                <option>Black Belt</option>
+                            </select>
+                        </div>
+                    </div>
+                    ` : ''}
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail adresa</label>
+                        <input type="email" required placeholder="borac@klub.hr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Lozinka</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-bjjblue hover:bg-blue-700 text-white font-semibold text-sm transition-all cursor-pointer">
+                        ${isSignUp ? 'Kreiraj besplatni račun' : 'Prijavi se'}
+                    </button>
+                </form>
+            `);
+        }
+
+        function handleAuthSubmit(e, mode) {
+            e.preventDefault();
+            openModal(`
+                <div class="text-center py-4">
+                    <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+                        ✓
+                    </div>
+                    <h3 class="font-display text-xl font-bold text-obsidian">
+                        ${mode === 'signup' ? 'Dobrodošao na tatami!' : 'Uspješna prijava!'}
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-2">
+                        Tvoj MATSYNC profil je aktivan. Sada možeš pregledavati ždrijebove turnira i rezervirati mjesto na Open Mat sesijama.
+                    </p>
+                    <button onclick="closeModal()" class="mt-6 px-6 py-2.5 rounded-xl bg-obsidian text-white text-sm font-semibold cursor-pointer">
+                        Nastavi na stranicu
+                    </button>
+                </div>
+            `);
+        }
+
+        function openTournamentRegister() {
+            openModal(`
+                <div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-bjjblue">BRZA PRIJAVA</span>
+                    <h3 class="font-display text-xl font-bold text-obsidian mt-2">${selectedTournament.name}</h3>
+                    <p class="text-xs text-slate-500 mt-1">${selectedTournament.city} • ${selectedTournament.date}</p>
+
+                    <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+                        <div><strong>Disciplina:</strong> ${selectedTournament.typeLabel}</div>
+                        <div><strong>Trenutno prijavljeno:</strong> ${selectedTournament.athletes} natjecatelja</div>
+                        <div><strong>Status:</strong> ${selectedTournament.status}</div>
+                    </div>
+
+                    <p class="text-sm text-slate-600 mt-4">
+                        Za dovršetak prijave u svoju težinsku kategoriju i pojas potrebno je prijaviti se u MATSYNC račun.
+                    </p>
+
+                    <div class="mt-6 flex gap-3">
+                        <button onclick="openAuthModal('signup')" class="flex-1 py-2.5 rounded-xl bg-bjjblue text-white text-sm font-semibold cursor-pointer">
+                            Sign Up & Prijava u aplikaciji
+                        </button>
+                        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">
+                            Zatvori
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function openInterviewModal(who) {
+            if (who === 'student') {
+                openModal(`
+                    <span class="px-3 py-1 rounded-full bg-purple-50 text-bjjpurple text-xs font-bold">CIJELI INTERVJU • STUDENT</span>
+                    <h3 class="font-display text-xl font-bold text-obsidian mt-3">Luka Kovačić (Purple Belt)</h3>
+                    <div class="mt-4 space-y-3 text-sm text-slate-600 leading-relaxed">
+                        <p><strong>Što ti je najvažnije kod priprema za turnir?</strong><br>
+                        „Raznolikost sparing partnera. U svom matičnom klubu znam svaku kretnju svojih kolega. Kad odem na subotnji Open Mat u susjedni grad, dobijem potpuno novu perspektivu na svoj guard.”</p>
+                        <p><strong>Kako ti MATSYNC pomaže?</strong><br>
+                        „Prije sam morao slati poruke na pet različitih društvenih mreža da provjerim radi li neki klub vikendom. Sada na jednom mjestu vidim potvrđene termine, broj prijavljenih ljudi i razinu iskustva.”</p>
+                    </div>
+                `);
+            } else {
+                openModal(`
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-obsidian text-xs font-bold">CIJELI INTERVJU • TRENER</span>
+                    <h3 class="font-display text-xl font-bold text-obsidian mt-3">Prof. Marko Babić (Black Belt 3°)</h3>
+                    <div class="mt-4 space-y-3 text-sm text-slate-600 leading-relaxed">
+                        <p><strong>Koji je najveći izazov vođenja natjecateljskog tima?</strong><br>
+                        „Logistika. Kada vodite 30 do 40 boraca na međunarodni turnir, morate pratiti rokove ranih prijava, promjene težinskih kategorija i raspored po strunjačama kako biste stigli trenirati svakog učenika u kutu.”</p>
+                        <p><strong>Što platforma mijenja za trenere?</strong><br>
+                        „Imamo klupsku nadzornu ploču s točnim uvidom u prijave naših članova, a naš nedjeljni Open Mat sada redovito posjećuju borci iz cijele regije.”</p>
+                    </div>
+                `);
+            }
+        }
+
+        function showBenefactorInfo(title, desc) {
+            const banner = document.getElementById('benefactor-banner');
+            banner.innerHTML = `<strong class="text-obsidian font-display">${title}:</strong> <span>${desc}</span>`;
+            banner.classList.add('border-bjjblue', 'bg-blue-50/40');
+            setTimeout(() => banner.classList.remove('border-bjjblue', 'bg-blue-50/40'), 1800);
+        }
+
+        // Inicijalizacija karte pri učitavanju
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMapPins();
+            renderTournamentDetails();
+        });
+    </script>
+</body>
+</html>
