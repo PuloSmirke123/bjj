@@ -201,8 +201,165 @@
         return projection;
     })().catch(err => { console.error("Map failed to load:", err); });
  </script>
+ <script>
+/* ============ 2. ZOOM (klik, povlačenje, pinch, gumbi) ============ */
+window.mapReady.then(function () {
+    const W = 1000, H = 500, MAXK = 40;
+    const WHEEL_NEEDS_CTRL = true;   // false = kotačić miša uvijek zumira
 
-    </script>
+    const wrapper = document.getElementById("map-wrapper");
+    const pins    = document.getElementById("map-pins-layer");
+    const svg     = wrapper.querySelector("svg");
+
+    // Sve što je u SVG-u (mreža + države) stavi u jednu grupu koju zumiramo
+    const zg = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    while (svg.firstChild) zg.appendChild(svg.firstChild);
+    svg.appendChild(zg);
+    zg.querySelectorAll("path, line").forEach(el => el.style.vectorEffect = "non-scaling-stroke");
+
+    // Pinovi se zumiraju s kartom, ali ostaju iste veličine
+    const style = document.createElement("style");
+    style.textContent = "#map-pins-layer > * { scale: var(--inv, 1); }";
+    document.head.appendChild(style);
+    pins.style.transformOrigin = "0 0";
+
+    const T = { k: 1, x: 0, y: 0 };
+
+    function clampT(t) {
+        t.k = Math.max(1, Math.min(MAXK, t.k));
+        t.x = Math.min(0, Math.max(W - W * t.k, t.x));
+        t.y = Math.min(0, Math.max(H - H * t.k, t.y));
+        return t;
+    }
+
+    function apply() {
+        zg.setAttribute("transform", `translate(${T.x},${T.y}) scale(${T.k})`);
+        pins.style.transform = `translate(${T.x / W * 100}%, ${T.y / H * 100}%) scale(${T.k})`;
+        pins.style.setProperty("--inv", 1 / T.k);
+        wrapper.style.cursor = T.k >= MAXK ? "zoom-out" : "zoom-in";
+        wrapper.style.touchAction = T.k > 1 ? "none" : "pan-y"; // ne blokiraj scroll stranice kad nije zumirano
+    }
+
+    function toSvg(e) {
+        const r = wrapper.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    }
+
+    function targetFor(px, py, factor) {
+        const k2 = Math.max(1, Math.min(MAXK, T.k * factor)), r = k2 / T.k;
+        return clampT({ k: k2, x: px - (px - T.x) * r, y: py - (py - T.y) * r });
+    }
+
+    let anim = null;
+    function animateTo(target, ms) {
+        if (anim) cancelAnimationFrame(anim);
+        const from = { ...T }, t0 = performance.now();
+        (function step(now) {
+            const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+            T.k = from.k + (target.k - from.k) * e;
+            T.x = from.x + (target.x - from.x) * e;
+            T.y = from.y + (target.y - from.y) * e;
+            apply();
+            if (p < 1) anim = requestAnimationFrame(step);
+        })(t0);
+    }
+
+    function zoomAt(px, py, factor, animated) {
+        const t = targetFor(px, py, factor);
+        if (animated) animateTo(t, 300);
+        else { Object.assign(T, t); apply(); }
+    }
+
+    // Događaji koji počinju na pinu se ignoriraju, pa klik na pin radi kao i prije
+    const isPin = el => pins.contains(el) && el !== pins;
+
+    const pointers = new Map();
+    let drag = null, pinchDist = 0;
+
+    function startDrag(e) {
+        const s = toSvg(e);
+        drag = { sx: s.x, sy: s.y, tx: T.x, ty: T.y, cx: e.clientX, cy: e.clientY, moved: false };
+    }
+
+    wrapper.addEventListener("pointerdown", e => {
+        if (isPin(e.target) || e.target.closest("[data-zoom-ui]")) return;
+        if (anim) cancelAnimationFrame(anim);
+        pointers.set(e.pointerId, e);
+        if (pointers.size === 1) startDrag(e);
+        else if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            pinchDist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+            if (drag) drag.moved = true;
+        }
+    });
+
+    wrapper.addEventListener("pointermove", e => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, e);
+        if (pointers.size === 2) {
+            const [a, b] = [...pointers.values()];
+            const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+            const mid = toSvg({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+            if (pinchDist > 0) zoomAt(mid.x, mid.y, d / pinchDist, false);
+            pinchDist = d;
+        } else if (drag) {
+            if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) > 5) {
+                drag.moved = true;
+                wrapper.setPointerCapture(e.pointerId);
+            }
+            if (drag.moved) {
+                const s = toSvg(e);
+                T.x = drag.tx + (s.x - drag.sx);
+                T.y = drag.ty + (s.y - drag.sy);
+                clampT(T);
+                apply();
+            }
+        }
+    });
+
+    function endPointer(e) {
+        if (!pointers.has(e.pointerId)) return;
+        const wasClick = pointers.size === 1 && drag && !drag.moved && e.type === "pointerup";
+        pointers.delete(e.pointerId);
+        if (wasClick) {
+            const s = toSvg(e);
+            if (e.shiftKey || e.altKey || T.k >= MAXK) zoomAt(s.x, s.y, 0.5, true); // shift+klik = odzumiraj
+            else zoomAt(s.x, s.y, 2.5, true);                                       // klik = zumiraj
+        }
+        drag = null;
+        if (pointers.size === 1) { startDrag([...pointers.values()][0]); drag.moved = true; }
+    }
+    wrapper.addEventListener("pointerup", endPointer);
+    wrapper.addEventListener("pointercancel", endPointer);
+
+    wrapper.addEventListener("wheel", e => {
+        if (WHEEL_NEEDS_CTRL && !(e.ctrlKey || e.metaKey)) return; // pusti normalan scroll stranice
+        e.preventDefault();
+        const s = toSvg(e);
+        zoomAt(s.x, s.y, Math.exp(-e.deltaY * 0.002), false);
+    }, { passive: false });
+
+    // Gumbi + / − / reset
+    const controls = document.createElement("div");
+    controls.setAttribute("data-zoom-ui", "");
+    controls.style.cssText = "position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;z-index:20";
+    [["+", () => zoomAt(W / 2, H / 2, 2, true)],
+     ["−", () => zoomAt(W / 2, H / 2, 0.5, true)],
+     ["⟲", () => animateTo({ k: 1, x: 0, y: 0 }, 400)]]
+    .forEach(([label, fn]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.style.cssText = "width:32px;height:32px;border:1px solid #475569;border-radius:6px;background:#1E293Bcc;color:#E2E8F0;font-size:18px;cursor:pointer";
+        b.addEventListener("click", fn);
+        controls.appendChild(b);
+    });
+    wrapper.appendChild(controls);
+
+    apply();
+});
+</script>
+
 </section>
     <!-- =========================================================
          3. TWO-COLUMN TESTIMONIALS / INTERVIEWS (Visoke vertikalne kartice)
