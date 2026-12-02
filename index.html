@@ -68,7 +68,7 @@
             </nav>
 
             <!-- Desno: Dva dijamant/romb CTA gumba ('Sign Up' i 'Log In') -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div id="auth-buttons" class="flex items-center gap-2 sm:gap-3">
                 <button onclick="openAuthModal('signup')" class="diamond-btn bg-bjjblue hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm px-6 sm:px-8 py-2.5 shadow-sm cursor-pointer">
                     Sign Up
                 </button>
@@ -201,82 +201,6 @@
         return projection;
     })().catch(err => { console.error("Map failed to load:", err); });
 
-    /* ============ 2. YOUR DATA (zamijeni svojim podacima ako ih već imaš) ============ */
-    // VAŽNO: lon prvi, lat drugi. type: 'Gi' | 'No-Gi' | 'Both'
-    const tournaments = [
-        { id: 1, name: "Primjer Gi Open",     city: "Las Vegas, SAD",     lon: -115.14, lat: 36.17,  type: "Gi" },
-        { id: 2, name: "Primjer No-Gi Pro",   city: "Abu Dhabi, UAE",     lon: 54.37,   lat: 24.45,  type: "No-Gi" },
-        { id: 3, name: "Primjer Europe Open", city: "Lisabon, Portugal",  lon: -9.14,   lat: 38.72,  type: "Both" },
-        { id: 4, name: "Primjer Brasil Cup",  city: "São Paulo, Brazil",  lon: -46.63,  lat: -23.55, type: "Gi" },
-        { id: 5, name: "Primjer Adria Open",  city: "Zagreb, Hrvatska",   lon: 15.98,   lat: 45.81,  type: "Both" },
-        { id: 6, name: "Primjer Tokyo Open",  city: "Tokyo, Japan",       lon: 139.69,  lat: 35.68,  type: "No-Gi" }
-    ];
-
-    let currentFilter = 'all';
-    let selectedTournament = null;
-
-    const pinColor = { 'Gi': 'bg-blue-500', 'No-Gi': 'bg-purple-500', 'Both': 'bg-emerald-400' };
-
-    function matchesFilter(t, f) {
-        return f === 'all' || t.type === f || t.type === 'Both';
-    }
-
-    /* ============ 3. PINOVI (čekaju da karta bude spremna) ============ */
-    function renderPins(list) {
-        window.mapReady.then(projection => {
-            if (!projection) return;
-            const layer = document.getElementById('map-pins-layer');
-            layer.innerHTML = '';
-
-            list.forEach(t => {
-                const [x, y] = projection([t.lon, t.lat]);
-                const pin = document.createElement('button');
-                pin.className = 'absolute w-3.5 h-3.5 rounded-full border-2 border-white/80 shadow-lg cursor-pointer hover:scale-150 transition-transform ' + pinColor[t.type];
-                pin.style.position = 'absolute';
-                pin.style.left = (x / 1000 * 100) + '%';
-                pin.style.top  = (y / 500 * 100) + '%';
-                pin.style.transform = 'translate(-50%, -50%)';
-                pin.title = t.name;
-                pin.onclick = () => selectTournament(t.id);
-                layer.appendChild(pin);
-            });
-        });
-    }
-
-    /* ============ 4. KARTICA S DETALJIMA ============ */
-    function selectTournament(id) {
-        const t = tournaments.find(x => x.id === id);
-        if (!t) return;
-        selectedTournament = t;
-        document.getElementById('tournament-detail-card').innerHTML = `
-            <span class="text-xs font-semibold text-blue-400 uppercase">${t.type === 'Both' ? 'Gi & No-Gi' : t.type}</span>
-            <h3 class="font-display text-2xl font-bold mt-1">${t.name}</h3>
-            <p class="text-slate-400 text-sm mt-1">${t.city}</p>
-        `;
-    }
-
-    /* ============ 5. FILTERI ============ */
-    function filterTournaments(f) {
-        currentFilter = f;
-        document.querySelectorAll('.filter-btn').forEach(b => {
-            b.classList.remove('bg-bjjblue', 'text-white');
-            b.classList.add('text-slate-300');
-        });
-        const active = document.getElementById('filter-' + f);
-        active.classList.add('bg-bjjblue', 'text-white');
-        active.classList.remove('text-slate-300');
-
-        const list = tournaments.filter(t => matchesFilter(t, f));
-        renderPins(list);
-        if (list.length) selectTournament(list[0].id);
-    }
-
-    function openTournamentRegister() {
-        if (selectedTournament) alert('Prijava: ' + selectedTournament.name);
-    }
-
-    // Početno stanje
-    filterTournaments('all');
     </script>
 </section>
     <!-- =========================================================
@@ -768,6 +692,19 @@
             }
         ];
 
+        // Geografske koordinate [lon, lat] za pinove (pozicija se računa iz projekcije d3 karte)
+        const GEO = {
+            'zagreb': [15.98, 45.81], 'rome': [12.50, 41.90], 'california': [-118.19, 33.77],
+            'adcc-vegas': [-115.14, 36.17], 'rio': [-43.17, -22.91], 'tokyo': [139.69, 35.68]
+        };
+        function pinPos(t) {
+            if (window.mapProjection && GEO[t.id]) {
+                const [px, py] = window.mapProjection(GEO[t.id]);
+                return { x: px / 1000 * 100, y: py / 500 * 100 };
+            }
+            return { x: t.x, y: t.y };   // rezerva ako karta nije učitana
+        }
+
         let selectedTournament = tournaments[0];
         let currentFilter = 'all';
 
@@ -784,8 +721,9 @@
             filtered.forEach(t => {
                 const isSelected = selectedTournament && selectedTournament.id === t.id;
                 const pinBtn = document.createElement('button');
-                pinBtn.style.left = `${t.x}%`;
-                pinBtn.style.top = `${t.y}%`;
+                const pos = pinPos(t);
+                pinBtn.style.left = `${pos.x}%`;
+                pinBtn.style.top = `${pos.y}%`;
                 pinBtn.setAttribute('aria-label', t.name);
                 pinBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-10`;
                 
@@ -943,7 +881,7 @@
                     ${isSignUp ? `
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Ime i prezime</label>
-                        <input type="text" required placeholder="npr. Ivan Horvat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                        <input id="auth-name" type="text" required placeholder="npr. Ivan Horvat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
@@ -967,38 +905,37 @@
                     ` : ''}
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail adresa</label>
-                        <input type="email" required placeholder="borac@klub.hr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                        <input id="auth-email" type="email" required autocomplete="email" placeholder="borac@klub.hr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Lozinka</label>
-                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
+                        <input id="auth-password" type="password" required minlength="6" autocomplete="${isSignUp ? 'new-password' : 'current-password'}" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-bjjblue hover:bg-blue-700 text-white font-semibold text-sm transition-all cursor-pointer">
+                    <p id="auth-error" class="hidden text-xs font-medium text-bjjcrimson bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+                    <button id="auth-submit" type="submit" class="w-full py-3 rounded-xl bg-bjjblue hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm transition-all cursor-pointer">
                         ${isSignUp ? 'Kreiraj besplatni račun' : 'Prijavi se'}
+                    </button>
+                    <div class="flex items-center gap-3 text-[11px] text-slate-400 uppercase tracking-wider">
+                        <span class="flex-1 h-px bg-slate-200"></span>ili<span class="flex-1 h-px bg-slate-200"></span>
+                    </div>
+                    <button type="button" onclick="signInWithGoogle()" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-all cursor-pointer">
+                        Nastavi s Googleom
                     </button>
                 </form>
             `);
         }
 
-        function handleAuthSubmit(e, mode) {
+        // Rezervni handler: pregazit će ga Firebase modul ako se uspješno učita
+        function handleAuthSubmit(e) {
             e.preventDefault();
-            openModal(`
-                <div class="text-center py-4">
-                    <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
-                        ✓
-                    </div>
-                    <h3 class="font-display text-xl font-bold text-obsidian">
-                        ${mode === 'signup' ? 'Dobrodošao na tatami!' : 'Uspješna prijava!'}
-                    </h3>
-                    <p class="text-sm text-slate-600 mt-2">
-                        Tvoj MATSYNC profil je aktivan. Sada možeš pregledavati ždrijebove turnira i rezervirati mjesto na Open Mat sesijama.
-                    </p>
-                    <button onclick="closeModal()" class="mt-6 px-6 py-2.5 rounded-xl bg-obsidian text-white text-sm font-semibold cursor-pointer">
-                        Nastavi na stranicu
-                    </button>
-                </div>
-            `);
+            const box = document.getElementById('auth-error');
+            if (box) {
+                box.textContent = 'Prijava se nije učitala. Otvori stranicu preko servera (http://localhost), ne kao file://, i provjeri konzolu (F12) za greške.';
+                box.classList.remove('hidden');
+            }
         }
+
+        function signInWithGoogle() { handleAuthSubmit({ preventDefault() {} }); }
 
         function openTournamentRegister() {
             openModal(`
@@ -1066,7 +1003,181 @@
         window.addEventListener('DOMContentLoaded', () => {
             renderMapPins();
             renderTournamentDetails();
+            // Kad se karta svijeta nacrta, premjesti pinove na točne koordinate
+            if (window.mapReady) window.mapReady.then(p => { if (p) { window.mapProjection = p; renderMapPins(); } });
         });
+    </script>
+
+    <!-- =========================================================
+         AUTH — radi odmah (lokalni način), a prebacuje se na Firebase
+         kad zamijeniš firebaseConfig ispod svojim podacima.
+    ========================================================== -->
+    <script type="module">
+        // Ostavi ovako za lokalni način. Kad imaš Firebase, zamijeni vrijednosti svojima.
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT",
+            appId: "YOUR_APP_ID"
+        };
+        const USE_FIREBASE = !String(firebaseConfig.apiKey).startsWith('YOUR_');
+
+        const ERRORS = {
+            'auth/invalid-email': 'Neispravna e-mail adresa.',
+            'auth/missing-password': 'Unesi lozinku.',
+            'auth/weak-password': 'Lozinka mora imati najmanje 6 znakova.',
+            'auth/email-already-in-use': 'Račun s tom e-mail adresom već postoji.',
+            'auth/invalid-credential': 'Pogrešan e-mail ili lozinka.',
+            'auth/user-not-found': 'Pogrešan e-mail ili lozinka.',
+            'auth/wrong-password': 'Pogrešan e-mail ili lozinka.',
+            'auth/too-many-requests': 'Previše pokušaja. Pokušaj ponovno za nekoliko minuta.',
+            'auth/popup-closed-by-user': 'Prijava je prekinuta.',
+            'auth/network-request-failed': 'Nema veze s mrežom.',
+            'auth/operation-not-allowed': 'Ova metoda prijave nije uključena u Firebase konzoli (Authentication → Sign-in method).',
+            'auth/unauthorized-domain': 'Ova domena nije dopuštena u Firebaseu (Authentication → Settings → Authorized domains).',
+            'local/google-unavailable': 'Google prijava traži Firebase. Za sada se prijavi e-mailom i lozinkom.',
+            'local/no-crypto': 'Ovaj preglednik ne dopušta sigurno spremanje lozinke. Otvori stranicu preko http://localhost.'
+        };
+        const authError = (code) => Object.assign(new Error(code), { code });
+
+        // ---------- LOKALNI NAČIN: računi se spremaju samo u ovom pregledniku ----------
+        function createLocalBackend() {
+            const USERS = 'matsync_users', SESSION = 'matsync_session';
+            const readUsers = () => { try { return JSON.parse(localStorage.getItem(USERS)) || {}; } catch { return {}; } };
+            const writeUsers = (u) => localStorage.setItem(USERS, JSON.stringify(u));
+            const toHex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+            const fromHex = (h) => new Uint8Array(h.match(/.{2}/g).map(x => parseInt(x, 16)));
+            const listeners = [];
+            let current = null;
+
+            async function hashPassword(password, saltHex) {
+                if (!window.crypto || !crypto.subtle) throw authError('local/no-crypto');
+                const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+                const bits = await crypto.subtle.deriveBits(
+                    { name: 'PBKDF2', salt: fromHex(saltHex), iterations: 100000, hash: 'SHA-256' }, key, 256);
+                return toHex(bits);
+            }
+            function setCurrent(user) {
+                current = user;
+                if (user) localStorage.setItem(SESSION, user.email); else localStorage.removeItem(SESSION);
+                listeners.forEach(cb => cb(current));
+            }
+            // Obnovi sesiju nakon osvježavanja stranice
+            try {
+                const email = localStorage.getItem(SESSION), u = email && readUsers()[email];
+                if (u) current = { displayName: u.name, email };
+            } catch {}
+
+            return {
+                current: () => current,
+                onChange: (cb) => { listeners.push(cb); cb(current); },
+                async signUp(name, email, password) {
+                    email = email.trim().toLowerCase();
+                    if (!/^\S+@\S+\.\S+$/.test(email)) throw authError('auth/invalid-email');
+                    if (password.length < 6) throw authError('auth/weak-password');
+                    const users = readUsers();
+                    if (users[email]) throw authError('auth/email-already-in-use');
+                    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+                    users[email] = { name, salt, hash: await hashPassword(password, salt) };
+                    writeUsers(users);
+                    setCurrent({ displayName: name, email });
+                },
+                async logIn(email, password) {
+                    email = email.trim().toLowerCase();
+                    const u = readUsers()[email];
+                    if (!u || (await hashPassword(password, u.salt)) !== u.hash) throw authError('auth/invalid-credential');
+                    setCurrent({ displayName: u.name, email });
+                },
+                async google() { throw authError('local/google-unavailable'); },
+                async logOut() { setCurrent(null); }
+            };
+        }
+
+        // ---------- FIREBASE NAČIN: pravi poslužiteljski računi ----------
+        async function createFirebaseBackend() {
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+            const A = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+            const auth = A.getAuth(initializeApp(firebaseConfig));
+            auth.languageCode = 'hr';
+            return {
+                current: () => auth.currentUser,
+                onChange: (cb) => A.onAuthStateChanged(auth, cb),
+                async signUp(name, email, password) {
+                    const cred = await A.createUserWithEmailAndPassword(auth, email, password);
+                    if (name) await A.updateProfile(cred.user, { displayName: name });
+                },
+                logIn: (email, password) => A.signInWithEmailAndPassword(auth, email, password),
+                google: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
+                logOut: () => A.signOut(auth)
+            };
+        }
+
+        const backend = USE_FIREBASE ? await createFirebaseBackend() : createLocalBackend();
+        console.info('MATSYNC auth način:', USE_FIREBASE ? 'Firebase' : 'lokalni (demo)');
+
+        // ---------- UI ----------
+        function showError(err) {
+            console.error('Auth error:', err);
+            const box = document.getElementById('auth-error');
+            if (!box) return;
+            box.textContent = ERRORS[err.code] || ('Pogreška: ' + (err.code || err.message));
+            box.classList.remove('hidden');
+        }
+
+        function showSuccess(mode) {
+            openModal(`
+                <div class="text-center py-4">
+                    <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
+                    <h3 class="font-display text-xl font-bold text-obsidian">${mode === 'signup' ? 'Dobrodošao na tatami!' : 'Uspješna prijava!'}</h3>
+                    <p class="text-sm text-slate-600 mt-2">Tvoj MATSYNC profil je aktivan. Sada možeš pregledavati ždrijebove turnira i rezervirati mjesto na Open Mat sesijama.</p>
+                    <button onclick="closeModal()" class="mt-6 px-6 py-2.5 rounded-xl bg-obsidian text-white text-sm font-semibold cursor-pointer">Nastavi na stranicu</button>
+                </div>
+            `);
+        }
+
+        window.handleAuthSubmit = async (e, mode) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const btn = document.getElementById('auth-submit');
+            document.getElementById('auth-error').classList.add('hidden');
+            btn.disabled = true;
+            try {
+                if (mode === 'signup') await backend.signUp(document.getElementById('auth-name')?.value.trim(), email, password);
+                else await backend.logIn(email, password);
+                renderAuthButtons(backend.current());
+                showSuccess(mode);
+            } catch (err) {
+                showError(err);
+                btn.disabled = false;
+            }
+        };
+
+        window.signInWithGoogle = async () => {
+            try { await backend.google(); showSuccess('login'); }
+            catch (err) { showError(err); }
+        };
+
+        window.logOut = () => backend.logOut();
+
+        // Zaglavlje: Sign Up / Log In  <->  ime korisnika + Odjava
+        const guestButtonsHTML = document.getElementById('auth-buttons').innerHTML;
+
+        function renderAuthButtons(user) {
+            const box = document.getElementById('auth-buttons');
+            if (!user) { box.innerHTML = guestButtonsHTML; return; }
+            box.innerHTML = '';
+            const label = document.createElement('span');
+            label.className = 'hidden sm:inline text-sm font-medium text-slate-700 max-w-[160px] truncate';
+            label.textContent = user.displayName || user.email;   // textContent = siguran od XSS-a
+            const out = document.createElement('button');
+            out.className = 'diamond-btn bg-obsidian hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 sm:px-8 py-2.5 shadow-sm cursor-pointer';
+            out.textContent = 'Odjava';
+            out.onclick = window.logOut;
+            box.append(label, out);
+        }
+
+        backend.onChange(renderAuthButtons);
     </script>
 </body>
 </html>
