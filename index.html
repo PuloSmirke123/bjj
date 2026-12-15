@@ -602,21 +602,21 @@ window.mapReady.then(function () {
                 <div class="my-4">
                     <div class="flex items-baseline justify-between mb-2">
                         <span id="metric-people-pct" class="font-display text-4xl sm:text-5xl font-bold text-obsidian tracking-tight tabular-nums">
-                            0.00%
+                            0
                         </span>
-                        <span class="text-xs font-semibold text-purple-700">Popunjenost ždrijebova</span>
+                        <span class="text-xs font-semibold text-purple-700">Studenti</span>
                     </div>
                     <!-- Dinamički progress bar -->
                     <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="bar-people-pct" class="h-full bg-gradient-to-r from-bjjblue to-bjjpurple rounded-full transition-all duration-700" style="width: 78.4%"></div>
+                        <div id="bar-people-pct" class="h-full bg-gradient-to-r from-bjjblue to-bjjpurple rounded-full transition-all duration-700" style="width: 0%"></div>
                     </div>
                     <p class="text-sm font-semibold text-slate-700 mt-3">
-                        Postotak prijavljenih osoba
+                        Registrirani studenti
                     </p>
                 </div>
 
                 <div class="text-xs text-slate-500 pt-3 border-t border-slate-100">
-                    Udio verificiranih natjecatelja prijavljenih za nadolazeći vikend
+                   Broj računa registriranih kao student
                 </div>
             </div>
 
@@ -633,21 +633,21 @@ window.mapReady.then(function () {
                 <div class="my-4">
                     <div class="flex items-baseline justify-between mb-2">
                         <span id="metric-clubs-pct" class="font-display text-4xl sm:text-5xl font-bold text-obsidian tracking-tight tabular-nums">
-                            0.00%
+                            0
                         </span>
-                        <span class="text-xs font-semibold text-bjjblue">Regija & EU</span>
+                        <span class="text-xs font-semibold text-bjjblue">Klubovi</span>
                     </div>
                     <!-- Dinamički progress bar -->
                     <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                        <div id="bar-clubs-pct" class="h-full bg-gradient-to-r from-obsidian to-bjjblue rounded-full transition-all duration-700" style="width: 64.2%"></div>
+                        <div id="bar-clubs-pct" class="h-full bg-gradient-to-r from-obsidian to-bjjblue rounded-full transition-all duration-700" style="width: 0%"></div>
                     </div>
                     <p class="text-sm font-semibold text-slate-700 mt-3">
-                        Postotak prijavljenih klubova
+                        Klubovi s objavljenim terminima
                     </p>
                 </div>
 
                 <div class="text-xs text-slate-500 pt-3 border-t border-slate-100">
-                    Registrirane BJJ akademije koje aktivno koriste sustav prijava
+                   Broj različitih klubova koji su objavili barem jedan Open Mat
                 </div>
             </div>
 
@@ -756,40 +756,209 @@ window.mapReady.then(function () {
 
     <script>
         // =========================================================
-        // 2. REAL-TIME AŽURIRANJE METRIKA (Stalno se updata / mijenja)
+        // 1. PODACI ZA GLOBALNU KARTU TURNIRA
         // =========================================================
-        let matchCount = 14892;
-        let openMatCount = 642;
-        let peoplePct = 78.4;
-        let clubsPct = 64.2;
-
-        setInterval(() => {
-            // Lagani porast broja matcheva
-            if (Math.random() > 0.35) {
-                matchCount += Math.floor(Math.random() * 2) + 1;
-                document.getElementById('metric-matches').textContent = matchCount.toLocaleString('en-US');
+        const tournaments = [
+            {
+                id: 'zagreb',
+                name: 'Zagreb International Open',
+                city: 'Zagreb, Hrvatska',
+                date: '12. Prosinac 2026.',
+                type: 'Both',
+                typeLabel: 'Gi & No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 480,
+                x: 51.5, // postotak na karti
+                y: 29.0,
+                color: 'bg-emerald-400',
+                description: 'Najveći regionalni BJJ turnir u Hrvatskoj. Službena IBJJF pravila, sve uzrasne i težinske kategorije.'
+            },
+            {
+                id: 'rome',
+                name: 'IBJJF European Championship',
+                city: 'Rim, Italija',
+                date: '22. Siječanj 2027.',
+                type: 'Gi',
+                typeLabel: 'Gi (Kimono)',
+                status: 'Rane prijave',
+                athletes: 3420,
+                x: 49.5,
+                y: 33.5,
+                color: 'bg-blue-500',
+                description: 'Prestižno europsko prvenstvo u kimonu koje okuplja najbolje europske i svjetske akademije.'
+            },
+            {
+                id: 'california',
+                name: 'IBJJF World Championship',
+                city: 'Long Beach, Kalifornija',
+                date: '29. Svibanj 2027.',
+                type: 'Gi',
+                typeLabel: 'Gi (Kimono)',
+                status: 'Kvalifikacije',
+                athletes: 5100,
+                x: 15.5,
+                y: 34.0,
+                color: 'bg-blue-500',
+                description: 'Svjetsko prvenstvo u BJJ-u. Vrhunac natjecateljske sezone za sve pojaseve od plavog do crnog.'
+            },
+            {
+                id: 'adcc-vegas',
+                name: 'ADCC World Submission Fighting',
+                city: 'Las Vegas, SAD',
+                date: '15. Kolovoz 2027.',
+                type: 'No-Gi',
+                typeLabel: 'No-Gi',
+                status: 'Pozivnice & Trials',
+                athletes: 128,
+                x: 18.0,
+                y: 31.0,
+                color: 'bg-purple-500',
+                description: 'Najprestižniji svjetski No-Gi grappling turnir bez vremenskih ograničenja u finalima.'
+            },
+            {
+                id: 'rio',
+                name: 'Rio de Janeiro Grand Slam',
+                city: 'Rio de Janeiro, Brazil',
+                date: '18. Veljača 2027.',
+                type: 'Both',
+                typeLabel: 'Gi & No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 1850,
+                x: 32.5,
+                y: 74.0,
+                color: 'bg-emerald-400',
+                description: 'Povratak u kolijevku Brazilian Jiu-Jitsua uz vrhunsku atmosferu i profesionalne borbe.'
+            },
+            {
+                id: 'tokyo',
+                name: 'Asian Jiu-Jitsu Open',
+                city: 'Tokio, Japan',
+                date: '04. Travanj 2027.',
+                type: 'No-Gi',
+                typeLabel: 'No-Gi',
+                status: 'Prijave otvorene',
+                athletes: 960,
+                x: 84.5,
+                y: 34.5,
+                color: 'bg-purple-500',
+                description: 'Vrhunska organizacija i tehnički besprijekoran No-Gi turnir u srcu Tokija.'
             }
+        ];
 
-            // Povremena promjena aktivnih open matova
-            if (Math.random() > 0.65) {
-                openMatCount += (Math.random() > 0.45 ? 1 : -1);
-                document.getElementById('metric-openmat').textContent = openMatCount;
+        // Geografske koordinate [lon, lat] za pinove (pozicija se računa iz projekcije d3 karte)
+        const GEO = {
+            'zagreb': [15.98, 45.81], 'rome': [12.50, 41.90], 'california': [-118.19, 33.77],
+            'adcc-vegas': [-115.14, 36.17], 'rio': [-43.17, -22.91], 'tokyo': [139.69, 35.68]
+        };
+        function pinPos(t) {
+            if (window.mapProjection && GEO[t.id]) {
+                const [px, py] = window.mapProjection(GEO[t.id]);
+                return { x: px / 1000 * 100, y: py / 500 * 100 };
             }
+            return { x: t.x, y: t.y };   // rezerva ako karta nije učitana
+        }
 
-            // Mikro-fluktuacija postotka prijavljenih osoba
-            const peopleDelta = (Math.random() * 0.4 - 0.15);
-            peoplePct = Math.min(96.5, Math.max(68.0, +(peoplePct + peopleDelta).toFixed(1)));
-            document.getElementById('metric-people-pct').textContent = `${peoplePct.toFixed(1)}%`;
-            document.getElementById('bar-people-pct').style.width = `${peoplePct}%`;
+        let selectedTournament = tournaments[0];
+        let currentFilter = 'all';
 
-            // Postupan rast/promjena postotka prijavljenih klubova
-            if (Math.random() > 0.5) {
-                const clubDelta = (Math.random() * 0.3 - 0.08);
-                clubsPct = Math.min(92.0, Math.max(55.0, +(clubsPct + clubDelta).toFixed(1)));
-                document.getElementById('metric-clubs-pct').textContent = `${clubsPct.toFixed(1)}%`;
-                document.getElementById('bar-clubs-pct').style.width = `${clubsPct}%`;
+        function renderMapPins() {
+            const layer = document.getElementById('map-pins-layer');
+            layer.innerHTML = '';
+
+            const filtered = tournaments.filter(t => {
+                if (currentFilter === 'all') return true;
+                if (t.type === 'Both') return true;
+                return t.type === currentFilter;
+            });
+
+            filtered.forEach(t => {
+                const isSelected = selectedTournament && selectedTournament.id === t.id;
+                const pinBtn = document.createElement('button');
+                const pos = pinPos(t);
+                pinBtn.style.left = `${pos.x}%`;
+                pinBtn.style.top = `${pos.y}%`;
+                pinBtn.setAttribute('aria-label', t.name);
+                pinBtn.className = `absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none z-10`;
+                
+                pinBtn.innerHTML = `
+                    <div class="relative flex items-center justify-center">
+                        <span class="pin-pulse w-4 h-4 rounded-full ${t.color} ${isSelected ? 'ring-4 ring-white scale-125' : 'opacity-90 group-hover:scale-125'} transition-all block"></span>
+                        <span class="hidden sm:block absolute top-6 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-bold shadow-lg transition-all ${isSelected ? 'bg-white text-obsidian' : 'bg-obsidian/90 text-slate-200 border border-slate-700 opacity-85 group-hover:opacity-100'}">
+                            ${t.city.split(',')[0]}
+                        </span>
+                    </div>
+                `;
+
+                pinBtn.onclick = () => {
+                    selectedTournament = t;
+                    renderMapPins();
+                    renderTournamentDetails();
+                };
+
+                layer.appendChild(pinBtn);
+            });
+        }
+
+        function renderTournamentDetails() {
+            const card = document.getElementById('tournament-detail-card');
+            const t = selectedTournament;
+            if (!t) return;
+
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                        ${t.typeLabel}
+                    </span>
+                    <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        ${t.status}
+                    </span>
+                </div>
+
+                <h3 class="font-display text-2xl font-bold text-white leading-snug mb-2">
+                    ${t.name}
+                </h3>
+
+                <div class="space-y-2 text-sm text-slate-300 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Lokacija:</span>
+                        <span class="font-semibold text-white">${t.city}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Datum:</span>
+                        <span class="font-semibold text-white">${t.date}</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400">Prijavljeno boraca:</span>
+                        <span class="font-semibold text-blue-400">${t.athletes.toLocaleString('hr-HR')}</span>
+                    </div>
+                </div>
+
+                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed bg-slate-800/60 p-4 rounded-xl border border-slate-700/60">
+                    ${t.description}
+                </p>
+            `;
+        }
+
+        function filterTournaments(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-bjjblue', 'text-white');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById(`filter-${type}`);
+            activeBtn.classList.add('bg-bjjblue', 'text-white');
+            activeBtn.classList.remove('text-slate-300');
+
+            const valid = tournaments.filter(t => type === 'all' || t.type === 'Both' || t.type === type);
+            if (valid.length && !valid.some(v => v.id === selectedTournament.id)) {
+                selectedTournament = valid[0];
             }
-        }, 3200);
+            renderMapPins();
+            renderTournamentDetails();
+        }
+
+        
 
         // =========================================================
         // 3. INTERAKTIVNI MODALI I OBAVIJESTI (Bez alert() poziva)
@@ -1110,7 +1279,239 @@ window.mapReady.then(function () {
 
         window.logOut = () => backend.logOut();
 
-        // Zaglavlje: Sign Up / Log In  <->  ime korisnika + Odjava
+        // ---------- PROFIL: uloga (student / trener) ----------
+        const PROFILES = 'matsync_profiles';
+        const readJSON = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+        const writeJSON = (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; } };
+        function saveProfile(email, profile) {
+            const all = readJSON(PROFILES, {});
+            all[email.toLowerCase()] = profile;
+            writeJSON(PROFILES, all);
+        }
+        const getProfile = (user) => (user && readJSON(PROFILES, {})[(user.email || '').toLowerCase()]) || { role: 'student' };
+        const isCoach = (user) => !!user && getProfile(user).role === 'coach';
+
+        // ---------- OPEN MAT TERMINI ----------
+        const MATS_KEY = 'matsync_openmats';
+        const getMats = () => readJSON(MATS_KEY, []);
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const DISC = { 'Gi': 'Gi (Kimono)', 'No-Gi': 'No-Gi', 'Both': 'Gi & No-Gi' };
+        const DISC_CLS = { 'Gi': 'bg-blue-50 text-bjjblue', 'No-Gi': 'bg-purple-50 text-bjjpurple', 'Both': 'bg-emerald-50 text-emerald-700' };
+        const LEVEL = { all: 'Sve razine', beginner: 'Početnici', advanced: 'Napredni' };
+        const INPUT = 'w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-bjjblue';
+
+        function dateLabel(iso) {
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('hr-HR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        }
+const ACCENT = {
+  'Gi':    { bar: 'from-bjjblue to-blue-400',      chip: 'bg-blue-50 text-bjjblue ring-blue-200',           date: 'bg-bjjblue' },
+  'No-Gi': { bar: 'from-bjjpurple to-fuchsia-400', chip: 'bg-purple-50 text-bjjpurple ring-purple-200',     date: 'bg-bjjpurple' },
+  'Both':  { bar: 'from-emerald-500 to-teal-400',  chip: 'bg-emerald-50 text-emerald-700 ring-emerald-200', date: 'bg-emerald-600' }
+};
+const LEVEL_DOT = { all: 'bg-emerald-400', beginner: 'bg-sky-400', advanced: 'bg-bjjcrimson' };
+
+function dateParts(iso) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return {
+        dt, day: d,
+        mon: dt.toLocaleDateString('hr-HR', { month: 'short' }).replace('.', ''),
+        wd: dt.toLocaleDateString('hr-HR', { weekday: 'long' })
+    };
+}
+
+function whenBadge(iso, past) {
+    if (past) return { txt: 'Završeno', cls: 'bg-slate-100 text-slate-500' };
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const diff = Math.round((dateParts(iso).dt - t) / 86400000);
+    if (diff === 0) return { txt: 'Danas', cls: 'bg-bjjcrimson text-white animate-pulse' };
+    if (diff === 1) return { txt: 'Sutra', cls: 'bg-amber-100 text-amber-700' };
+    return { txt: 'Nadolazeći', cls: 'bg-emerald-50 text-emerald-700' };
+}
+
+const initials = (s) => s.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        function renderOpenMats() {
+            const list = document.getElementById('openmat-list');
+            if (!list) return;
+            const user = backend.current();
+            const me = user ? (user.email || '').toLowerCase() : null;
+            const now = new Date();
+
+            // poziv na akciju ovisno o tome tko je prijavljen
+            const cta = document.getElementById('openmat-cta');
+            if (isCoach(user)) {
+                cta.innerHTML = `<button onclick="openOpenMatForm()" class="px-6 py-3 rounded-xl bg-bjjblue hover:bg-blue-700 text-white font-semibold text-sm shadow-sm cursor-pointer">+ Objavi Open Mat</button>`;
+            } else if (user) {
+                cta.innerHTML = `<p class="text-xs text-slate-500 max-w-xs">Termine mogu objavljivati samo treneri. Tvoj račun je registriran kao student.</p>`;
+            } else {
+                cta.innerHTML = `<button onclick="openAuthModal('signup')" class="px-6 py-3 rounded-xl bg-obsidian hover:bg-slate-800 text-white font-semibold text-sm shadow-sm cursor-pointer">Si trener? Registriraj se i objavi termin</button>`;
+            }
+
+            const mats = getMats()
+                .map(m => ({ ...m, past: new Date(`${m.date}T${m.end}`) < now }))
+                .sort((a, b) => (a.past - b.past) || (`${a.date}T${a.start}` < `${b.date}T${b.start}` ? -1 : 1));
+
+            document.getElementById('openmat-empty').classList.toggle('hidden', mats.length > 0);
+           list.innerHTML = mats.map(m => {
+    const a = ACCENT[m.disc] || ACCENT.Both;
+    const dp = dateParts(m.date);
+    const badge = whenBadge(m.date, m.past);
+    return `
+    <article class="group relative bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col transition-all duration-300 ${m.past ? 'opacity-60' : 'hover:-translate-y-1 hover:shadow-xl'}">
+        <div class="h-1.5 w-full bg-gradient-to-r ${a.bar}"></div>
+
+        <div class="p-6 flex flex-col gap-5 flex-1">
+            <div class="flex items-start gap-4">
+                <div class="shrink-0 w-16 rounded-2xl overflow-hidden border border-slate-200 text-center shadow-sm">
+                    <div class="${a.date} text-white text-[10px] font-bold uppercase tracking-widest py-1">${esc(dp.mon)}</div>
+                    <div class="font-display text-2xl font-bold text-obsidian leading-none py-2 bg-white">${dp.day}</div>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ring-1 ${a.chip}">${esc(DISC[m.disc] || m.disc)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badge.cls}">${badge.txt}</span>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-obsidian leading-snug truncate">${esc(m.club)}</h3>
+                    <p class="text-xs text-slate-500 capitalize">${esc(dp.wd)}</p>
+                </div>
+            </div>
+
+            <ul class="space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/></svg>
+                    <span class="font-semibold text-obsidian tabular-nums">${esc(m.start)} – ${esc(m.end)}</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span class="truncate">${esc(m.place)}</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                    <span class="w-4 flex justify-center shrink-0"><span class="w-2.5 h-2.5 rounded-full ${LEVEL_DOT[m.level] || 'bg-slate-300'}"></span></span>
+                    <span>${esc(LEVEL[m.level] || m.level)}</span>
+                </li>
+            </ul>
+
+            ${m.note ? `<p class="text-xs text-slate-500 leading-relaxed bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 italic">„${esc(m.note)}”</p>` : ''}
+
+            <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-obsidian text-white font-display font-bold text-xs flex items-center justify-center border-b-2 border-bjjcrimson shrink-0">${esc(initials(m.club))}</div>
+                    <span class="text-[11px] text-slate-500 truncate">Objavio <strong class="text-slate-700">${esc(m.coach)}</strong></span>
+                </div>
+                ${me && m.owner === me ? `<button onclick="confirmDeleteMat('${esc(m.id)}')" class="text-[11px] font-semibold text-bjjcrimson hover:underline cursor-pointer shrink-0">Obriši</button>` : ''}
+            </div>
+        </div>
+    </article>`;
+}).join('');
+        }
+
+        window.openOpenMatForm = () => {
+            const user = backend.current();
+            if (!isCoach(user)) { openAuthModal('signup'); return; }
+            const t = new Date();
+            const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+            const label = (txt) => `<label class="block text-xs font-semibold text-slate-700 mb-1">${txt}</label>`;
+            openModal(`
+                <div class="mb-5">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-bjjblue">NOVI TERMIN</span>
+                    <h3 class="font-display text-2xl font-bold text-obsidian mt-2">Objavi Open Mat</h3>
+                    <p class="text-xs text-slate-500 mt-1">Termin će odmah biti vidljiv na stranici.</p>
+                </div>
+                <form onsubmit="submitOpenMat(event)" class="space-y-4">
+                    <div>${label('Naziv akademije / kluba')}<input id="om-club" type="text" required maxlength="80" placeholder="npr. BJJ Zagreb" class="${INPUT}"></div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-3 sm:col-span-1">${label('Datum')}<input id="om-date" type="date" required min="${today}" class="${INPUT}"></div>
+                        <div>${label('Od')}<input id="om-start" type="time" required class="${INPUT}"></div>
+                        <div>${label('Do')}<input id="om-end" type="time" required class="${INPUT}"></div>
+                    </div>
+                    <div>${label('Grad i adresa')}<input id="om-place" type="text" required maxlength="120" placeholder="npr. Zagreb, Ilica 1" class="${INPUT}"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>${label('Disciplina')}<select id="om-disc" class="${INPUT}"><option value="Both">Gi & No-Gi</option><option value="Gi">Gi (Kimono)</option><option value="No-Gi">No-Gi</option></select></div>
+                        <div>${label('Razina')}<select id="om-level" class="${INPUT}"><option value="all">Sve razine</option><option value="beginner">Početnici</option><option value="advanced">Napredni</option></select></div>
+                    </div>
+                    <div>${label('Napomena (neobavezno)')}<textarea id="om-note" maxlength="200" rows="2" placeholder="npr. Donesi vlastiti gi, gosti dobrodošli." class="${INPUT}"></textarea></div>
+                    <p id="om-error" class="hidden text-xs font-medium text-bjjcrimson bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-bjjblue hover:bg-blue-700 text-white font-semibold text-sm transition-all cursor-pointer">Objavi termin</button>
+                </form>
+            `);
+        };
+
+        window.submitOpenMat = (e) => {
+            e.preventDefault();
+            const user = backend.current();
+            if (!isCoach(user)) return;
+            const v = (id) => document.getElementById(id).value.trim();
+            const mat = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                club: v('om-club'), date: v('om-date'), start: v('om-start'), end: v('om-end'),
+                place: v('om-place'), disc: v('om-disc'), level: v('om-level'), note: v('om-note'),
+                owner: user.email.toLowerCase(), coach: user.displayName || user.email
+            };
+            const fail = (msg) => { const box = document.getElementById('om-error'); box.textContent = msg; box.classList.remove('hidden'); };
+            if (mat.end <= mat.start) return fail('Završetak mora biti nakon početka.');
+            if (new Date(`${mat.date}T${mat.end}`) < new Date()) return fail('Taj termin je već prošao.');
+            const mats = getMats();
+            mats.push(mat);
+            if (!writeJSON(MATS_KEY, mats)) return fail('Spremanje nije uspjelo: preglednik blokira pohranu.');
+            closeModal();
+            renderOpenMats();
+            renderStats();
+            document.getElementById('open-mat').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.confirmDeleteMat = (id) => {
+            const m = getMats().find(x => x.id === id);
+            if (!m) return;
+            openModal(`
+                <h3 class="font-display text-xl font-bold text-obsidian">Obrisati termin?</h3>
+                <p class="text-sm text-slate-600 mt-2">${esc(m.club)} • ${esc(dateLabel(m.date))}, ${esc(m.start)}–${esc(m.end)}</p>
+                <div class="mt-6 flex gap-3">
+                    <button onclick="deleteMat('${esc(m.id)}')" class="flex-1 py-2.5 rounded-xl bg-bjjcrimson text-white text-sm font-semibold cursor-pointer">Obriši</button>
+                    <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold cursor-pointer">Odustani</button>
+                </div>
+            `);
+        };
+
+        window.deleteMat = (id) => {
+            const user = backend.current();
+            const me = user ? user.email.toLowerCase() : null;
+            writeJSON(MATS_KEY, getMats().filter(m => !(m.id === id && m.owner === me)));
+            closeModal();
+            renderOpenMats();
+            renderStats();
+        };
+// ---------- STATISTIKA (iz stvarnih podataka) ----------
+function animateTo(el, target) {
+    if (!el) return;
+    const from = parseInt(el.textContent.replace(/\D/g, '')) || 0;
+    const t0 = performance.now();
+    (function tick(t) {
+        const p = Math.min((t - t0) / 600, 1);
+        el.textContent = Math.round(from + (target - from) * p).toLocaleString('hr-HR');
+        if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+}
+
+function renderStats() {
+    const now = new Date();
+    const mats = getMats();
+    const upcoming = mats.filter(m => new Date(`${m.date}T${m.end}`) >= now);
+    const profiles = Object.values(readJSON(PROFILES, {}));
+    const students = profiles.filter(p => p.role === 'student').length;
+    const clubs = new Set(mats.map(m => m.club.trim().toLowerCase())).size;
+
+    animateTo(document.getElementById('metric-openmat'), upcoming.length);
+    animateTo(document.getElementById('metric-matches'), 0);   // no fight data exists yet
+    animateTo(document.getElementById('metric-people-pct'), students);
+    animateTo(document.getElementById('metric-clubs-pct'), clubs);
+
+    // Bars are visual only: progress toward a goal of 100
+    const goal = 100;
+    document.getElementById('bar-people-pct').style.width = Math.min(students / goal * 100, 100) + '%';
+    document.getElementById('bar-clubs-pct').style.width = Math.min(clubs / goal * 100, 100) + '%';
+}
+        // ---------- Zaglavlje: Sign Up / Log In  <->  ime + (+ Open Mat) + Odjava ----------
         const guestButtonsHTML = document.getElementById('auth-buttons').innerHTML;
 
         function renderAuthButtons(user) {
@@ -1124,10 +1525,21 @@ window.mapReady.then(function () {
             out.className = 'diamond-btn bg-obsidian hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm px-6 sm:px-8 py-2.5 shadow-sm cursor-pointer';
             out.textContent = 'Odjava';
             out.onclick = window.logOut;
-            box.append(label, out);
+            box.append(label);
+            if (coach) {
+                const add = document.createElement('button');
+                add.className = 'px-4 py-2 rounded-full bg-bjjblue hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold cursor-pointer';
+                add.textContent = '+ Open Mat';
+                add.onclick = window.openOpenMatForm;
+                box.append(add);
+            }
+            box.append(out);
         }
 
-        backend.onChange(renderAuthButtons);
+        function onAuth(user) { renderAuthButtons(user); renderOpenMats(); renderStats(); }
+
+        window.addEventListener('storage', () => { renderOpenMats(); renderStats(); });   // osvježi ako je termin dodan u drugom tabu
+        backend.onChange(onAuth);
     </script>
 </body>
 </html>
