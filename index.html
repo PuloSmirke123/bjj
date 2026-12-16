@@ -99,7 +99,7 @@
                     Pronađi sljedeći <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300">tatami izazov</span> bilo gdje u svijetu.
                 </h1>
                 <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-                    Interaktivni pregled službenih IBJJF, ADCC, AJP i lokalnih Open Mat događaja. Klikni na oznaku na karti za detalje i prijave.
+                    Interaktivni pregled Open Mat događaja. Klikni na oznaku na karti za detalje i prijave.
                 </p>
             </div>
 
@@ -376,8 +376,9 @@ window.mapReady.then(function () {
     <!-- ===== NEW: Open Mat section: end ===== -->
 
     <!-- =========================================================
-         3. TWO-COLUMN TESTIMONIALS / INTERVIEWS (Visoke vertikalne kartice)
-    <!-- =========================================================
+    
+    
+=========================================================
          3. TWO-COLUMN TESTIMONIALS / INTERVIEWS (Visoke vertikalne kartice)
          Lijevo: 'što studenti traže (odlomak, intervju)'
          Desno: 'što treneri traže (odlomak, intervju)'
@@ -775,92 +776,7 @@ window.mapReady.then(function () {
         // =========================================================
         // 1. PODACI ZA GLOBALNU KARTU TURNIRA
         // =========================================================
-        const tournaments = [
-            {
-                id: 'zagreb',
-                name: 'Zagreb International Open',
-                city: 'Zagreb, Hrvatska',
-                date: '12. Prosinac 2026.',
-                type: 'Both',
-                typeLabel: 'Gi & No-Gi',
-                status: 'Prijave otvorene',
-                athletes: 480,
-                x: 51.5, // postotak na karti
-                y: 29.0,
-                color: 'bg-emerald-400',
-                description: 'Najveći regionalni BJJ turnir u Hrvatskoj. Službena IBJJF pravila, sve uzrasne i težinske kategorije.'
-            },
-            {
-                id: 'rome',
-                name: 'IBJJF European Championship',
-                city: 'Rim, Italija',
-                date: '22. Siječanj 2027.',
-                type: 'Gi',
-                typeLabel: 'Gi (Kimono)',
-                status: 'Rane prijave',
-                athletes: 3420,
-                x: 49.5,
-                y: 33.5,
-                color: 'bg-blue-500',
-                description: 'Prestižno europsko prvenstvo u kimonu koje okuplja najbolje europske i svjetske akademije.'
-            },
-            {
-                id: 'california',
-                name: 'IBJJF World Championship',
-                city: 'Long Beach, Kalifornija',
-                date: '29. Svibanj 2027.',
-                type: 'Gi',
-                typeLabel: 'Gi (Kimono)',
-                status: 'Kvalifikacije',
-                athletes: 5100,
-                x: 15.5,
-                y: 34.0,
-                color: 'bg-blue-500',
-                description: 'Svjetsko prvenstvo u BJJ-u. Vrhunac natjecateljske sezone za sve pojaseve od plavog do crnog.'
-            },
-            {
-                id: 'adcc-vegas',
-                name: 'ADCC World Submission Fighting',
-                city: 'Las Vegas, SAD',
-                date: '15. Kolovoz 2027.',
-                type: 'No-Gi',
-                typeLabel: 'No-Gi',
-                status: 'Pozivnice & Trials',
-                athletes: 128,
-                x: 18.0,
-                y: 31.0,
-                color: 'bg-purple-500',
-                description: 'Najprestižniji svjetski No-Gi grappling turnir bez vremenskih ograničenja u finalima.'
-            },
-            {
-                id: 'rio',
-                name: 'Rio de Janeiro Grand Slam',
-                city: 'Rio de Janeiro, Brazil',
-                date: '18. Veljača 2027.',
-                type: 'Both',
-                typeLabel: 'Gi & No-Gi',
-                status: 'Prijave otvorene',
-                athletes: 1850,
-                x: 32.5,
-                y: 74.0,
-                color: 'bg-emerald-400',
-                description: 'Povratak u kolijevku Brazilian Jiu-Jitsua uz vrhunsku atmosferu i profesionalne borbe.'
-            },
-            {
-                id: 'tokyo',
-                name: 'Asian Jiu-Jitsu Open',
-                city: 'Tokio, Japan',
-                date: '04. Travanj 2027.',
-                type: 'No-Gi',
-                typeLabel: 'No-Gi',
-                status: 'Prijave otvorene',
-                athletes: 960,
-                x: 84.5,
-                y: 34.5,
-                color: 'bg-purple-500',
-                description: 'Vrhunska organizacija i tehnički besprijekoran No-Gi turnir u srcu Tokija.'
-            }
-        ];
+        
 
         // Geografske koordinate [lon, lat] za pinove (pozicija se računa iz projekcije d3 karte)
         const GEO = {
@@ -875,12 +791,70 @@ window.mapReady.then(function () {
             return { x: t.x, y: t.y };   // rezerva ako karta nije učitana
         }
 
-        let selectedTournament = tournaments[0];
-        let currentFilter = 'mats';
+      const tournaments = [];
+let selectedTournament = tournaments[0];
+let currentFilter = 'mats';
+// Where each bubble sits: [longitude, latitude]
+const REGIONS = {
+    na: { name: 'Sjeverna Amerika', pos: [-100, 42] },
+    sa: { name: 'Južna Amerika',    pos: [-60, -15] },
+    eu: { name: 'Europa',           pos: [15, 50] },
+    af: { name: 'Afrika',           pos: [20, 5] },
+    as: { name: 'Azija',            pos: [90, 40] },
+    oc: { name: 'Oceanija',         pos: [134, -25] }
+};
 
-        function renderMapPins() {
-            const layer = document.getElementById('map-pins-layer');
-            layer.innerHTML = '';
+// Rough borders, good enough for a vague overview
+function getRegion(lat, lon) {
+    if ((lon >= 110 && lat < -10) || (lon >= 140 && lat < 0) || (lon < -130 && lat < 0)) return 'oc';
+    if (lon < -32) return (lat > 12.5 || (lat > 7 && lon < -77.5)) ? 'na' : 'sa';
+    const northAfrica = lat < 37.3 && lon > -2 && lon < 11.5;
+    if ((lat >= 34.5 && lon < 45 && !northAfrica) || (lat >= 50 && lon < 60)) return 'eu';
+    if (northAfrica || (lon <= 34.3 && lat < 34.5) || (lon <= 52 && lat < 12)) return 'af';
+    return 'as';
+}
+
+function renderRegions(layer) {
+    if (!window.mapProjection || !window.getMats) return;
+
+    const groups = {};
+    window.getMats()
+        .filter(m => (m.region || m.lat != null) && new Date(`${m.date}T${m.end}`) >= new Date())
+        .forEach(m => (groups[m.region || getRegion(m.lat, m.lon)] ||= []).push(m));
+
+    Object.entries(groups).forEach(([key, mats]) => {
+        const region = REGIONS[key];
+        const [px, py] = window.mapProjection(region.pos);
+        const b = document.createElement('button');
+        b.style.left = `${px / 10}%`;
+        b.style.top = `${py / 5}%`;
+        b.setAttribute('aria-label', `${region.name}: ${mats.length} Open Mat`);
+        b.className = 'absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center gap-1 cursor-pointer';
+        b.innerHTML = `
+            <span class="w-9 h-9 rounded-full bg-amber-400/90 text-obsidian text-sm font-bold flex items-center justify-center ring-8 ring-amber-400/20">${mats.length}</span>
+            <span class="hidden sm:block text-[11px] font-bold text-slate-200 whitespace-nowrap">${region.name}</span>`;
+        b.onclick = () => showRegion(region.name, mats);
+        layer.appendChild(b);
+    });
+}
+
+function showRegion(name, mats) {
+    const card = document.getElementById('tournament-detail-card');
+    card.innerHTML = `<h3 class="font-display text-2xl font-bold text-white mb-4">${name}</h3>`;
+
+    mats.forEach(m => {
+        const item = document.createElement('button');
+        item.className = 'block w-full text-left p-3 mb-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm text-slate-200 cursor-pointer';
+        item.textContent = `${m.club} • ${m.date.split('-').reverse().join('.')}. • ${m.start}`; // textContent is XSS-safe
+        item.onclick = () => document.getElementById('mat-' + m.id)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.appendChild(item);
+    });
+}
+
+function renderMapPins() {
+    const layer = document.getElementById('map-pins-layer');
+    layer.innerHTML = '';
 
            const filtered = currentFilter === 'mats' ? [] : tournaments.filter(t => {
     if (currentFilter === 'all') return true;
@@ -914,28 +888,8 @@ window.mapReady.then(function () {
                                layer.appendChild(pinBtn);
             });
 
-            if ((currentFilter === 'all' || currentFilter === 'mats') && window.mapProjection && window.getMats) {
-                window.getMats()
-                    .filter(m => m.lat != null && new Date(`${m.date}T${m.end}`) >= new Date())
-                    .forEach(m => {
-                        const [px, py] = window.mapProjection([m.lon, m.lat]);
-                        const b = document.createElement('button');
-                        b.style.left = `${px / 10}%`;
-                        b.style.top = `${py / 5}%`;
-                        b.title = `${m.club} • ${m.start}–${m.end}`;
-                        b.setAttribute('aria-label', 'Open Mat: ' + m.club);
-                        b.className = 'absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10 focus:outline-none';
-                        b.innerHTML = '<span class="block w-3 h-3 rotate-45 bg-amber-400 ring-2 ring-white/70 hover:scale-150 transition-transform"></span>';
-                        b.onclick = () => {
-                            const card = document.getElementById('mat-' + m.id);
-                            if (!card) return;
-                            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            card.classList.add('ring-4', 'ring-amber-300');
-                            setTimeout(() => card.classList.remove('ring-4', 'ring-amber-300'), 1800);
-                        };
-                        layer.appendChild(b);
-                    });
-            }
+           
+                if (currentFilter === 'all' || currentFilter === 'mats') renderRegions(layer);
         }
         window.renderMapPins = renderMapPins;
         function renderTournamentDetails() {
@@ -1479,7 +1433,18 @@ const initials = (s) => s.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''
                         <div>${label('Od')}<input id="om-start" type="time" required class="${INPUT}"></div>
                         <div>${label('Do')}<input id="om-end" type="time" required class="${INPUT}"></div>
                     </div>
-                    <div>${label('Grad i adresa')}<input id="om-place" type="text" required maxlength="120" placeholder="npr. Zagreb, Ilica 1" class="${INPUT}"></div>
+                    <div>${label('Grad i adresa')}<input id="om-place"
+                        <div>${label('Regija')}<select id="om-region" required class="${INPUT}">
+    <option value="">Odaberi regiju</option>
+    <option value="eu">Europa</option>
+    <option value="na">Sjeverna Amerika</option>
+    <option value="sa">Južna Amerika</option>
+    <option value="as">Azija</option>
+    <option value="af">Afrika</option>
+    <option value="oc">Oceanija</option>
+</select></div>
+                   <div>${label('Grad i adresa')}<input id="om-place"
+                        type="text" required maxlength="120" placeholder="npr. Zagreb, Ilica 1" class="${INPUT}"></div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>${label('Disciplina')}<select id="om-disc" class="${INPUT}"><option value="Both">Gi & No-Gi</option><option value="Gi">Gi (Kimono)</option><option value="No-Gi">No-Gi</option></select></div>
                         <div>${label('Razina')}<select id="om-level" class="${INPUT}"><option value="all">Sve razine</option><option value="beginner">Početnici</option><option value="advanced">Napredni</option></select></div>
@@ -1489,7 +1454,7 @@ const initials = (s) => s.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''
                     <button type="submit" class="w-full py-3 rounded-xl bg-bjjblue hover:bg-blue-700 text-white font-semibold text-sm transition-all cursor-pointer">Objavi termin</button>
                 </form>
             `);
-        };
+        }; 
 
         window.submitOpenMat = async (e) => {
             e.preventDefault();
@@ -1500,13 +1465,12 @@ const initials = (s) => s.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''
                 id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 club: v('om-club'), date: v('om-date'), start: v('om-start'), end: v('om-end'),
                 place: v('om-place'), disc: v('om-disc'), level: v('om-level'), note: v('om-note'),
+                region: v('om-region'),
                 owner: user.email.toLowerCase(), coach: user.displayName || user.email
             };
             const fail = (msg) => { const box = document.getElementById('om-error'); box.textContent = msg; box.classList.remove('hidden'); };
             if (mat.end <= mat.start) return fail('Završetak mora biti nakon početka.');
             if (new Date(`${mat.date}T${mat.end}`) < new Date()) return fail('Taj termin je već prošao.');
-            const g = await geocode(mat.place);
-            if (g) { mat.lat = g.lat; mat.lon = g.lon; }
             const mats = getMats();
             mats.push(mat);
             if (!writeJSON(MATS_KEY, mats)) return fail('Spremanje nije uspjelo: preglednik blokira pohranu.');
